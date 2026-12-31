@@ -1,6 +1,6 @@
 {
   "name": "20er-duell",
-  "version": "8.3.1",
+  "version": "8.3.2",
   "private": true,
   "scripts": {
     "start": "node server.js",

@@ -620,7 +620,7 @@ function connect(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://
  ws.onopen=()=>{net=true;$('#net').classList.remove('show');const s=LS.get('d20sess',null);if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));q.splice(0).forEach(o=>ws.send(JSON.stringify(o)))};
  ws.onmessage=e=>on(JSON.parse(e.data));
  ws.onclose=()=>{net=false;if(V||LS.get('d20sess',null)){$('#net').classList.add('show');setTimeout(connect,2000)}}}
-setInterval(()=>{if(V&&ws&&ws.readyState==1)ws.send('{"t":"hb"}')},60000);
+setInterval(()=>{if(!V||document.hidden)return;if(ws&&ws.readyState==1)ws.send('{"t":"hb"}');fetch('/healthz',{cache:'no-store'}).catch(()=>{})},25000);
 function tx(o){if(ws&&ws.readyState==1)ws.send(JSON.stringify(o));else{q.push(o);if(!ws||ws.readyState>1)connect()}}
 function on(m){
  if(m.t=='sess')LS.set('d20sess',{code:m.code,token:m.token});
