@@ -17,7 +17,7 @@ const until = async (f, ms = 4000) => { const t = Date.now(); while (Date.now() 
 const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 const code = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
 // Ein Client = eigener VM-Kontext mit dem unveränderten Client-Code und einer echten WebSocket-Verbindung
-function client() {
+function client(store) {
   const cl = { add() {}, remove() {}, toggle() {}, contains() { return false; } };
   const el = { innerHTML: '', hidden: true, value: '', style: {}, focus() {}, dataset: {}, classList: cl, firstChild: { classList: cl } };
   function Sock(url) {
@@ -33,7 +33,7 @@ function client() {
     console, setInterval() {}, setTimeout() {}, clearTimeout() {}, clearInterval() {}, Date, Math, JSON, URLSearchParams, Object, Array, Set, String, Number, parseInt, innerWidth: 1200,
     addEventListener() {}, requestAnimationFrame() {},
     document: { querySelectorAll: () => [], querySelector: s => (s === '#app' || s === '#net') ? el : null, body: { className: '', classList: cl, offsetWidth: 0 }, fullscreenElement: null },
-    localStorage: { _: {}, getItem(k) { return this._[k] || null; }, setItem(k, v) { this._[k] = v; } },
+    localStorage: { _: Object.assign({}, store), getItem(k) { return this._[k] || null; }, setItem(k, v) { this._[k] = v; } },
     location: { search: '', protocol: 'http:', host: 'localhost:' + PORT, origin: 'http://localhost:' + PORT }, WebSocket: Sock,
     AudioContext: function () {}, navigator: {}, confirm: () => true
   };
@@ -57,7 +57,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
   const A = client(), B = client();
-  A.tx({ t: 'create', name: 'Arne', av: 0 }); await until(() => A.st() && A.st().code);
+  A.tx({ t: 'create', name: 'Arne', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => A.st() && A.st().code);
   B.tx({ t: 'join', code: A.st().code, name: 'Ben', av: 1 }); await until(() => B.st() && A.st().pl.length === 2);
   const R = rooms.get(A.st().code);
   const synced = f => until(() => f(A.st().S) && f(B.st().S));
@@ -70,7 +70,9 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   section('Entfernte Modi: Speed, Survival, Blindflug');
   {
     const gone = ['Speed', 'Survival', 'Blindflug'];
-    ok(ALLMODES.length === 8 && !gone.some(m => ALLMODES.includes(m)), 'Modusliste ohne Speed, Survival, Blindflug: ' + ALLMODES.join(', '));
+    A.tx({ t: 'set', k: 'mode', v: 'Zuordnen' }); A.tx({ t: 'set', k: 'dm', v: ['Aufzaehlen', 'Zuordnen'] }); await sl(60);
+    ok(R.S.dm.join() === 'Aufzaehlen' && !/🧩/.test(A.html()) && R.S.zn === undefined && R.S.zzt === undefined, '„Zuordnen“ gibt es nicht mehr: Server lehnt den Modus ab, keine Karte, keine Einstellungen');
+    ok(ALLMODES.length === 7 && !ALLMODES.includes('Zuordnen') && !gone.some(m => ALLMODES.includes(m)), 'Modusliste ohne Speed, Survival, Blindflug: ' + ALLMODES.join(', '));
     for (const m of gone) { A.tx({ t: 'set', k: 'mode', v: m }); }
     const dm0 = R.S.dm.slice();
     A.tx({ t: 'set', k: 'dm', v: ['Aufzaehlen', 'Speed'] }); A.tx({ t: 'set', k: 'rot', v: true }); A.tx({ t: 'set', k: 'zt', v: 45000 });
@@ -119,13 +121,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     A.run(`st('cat','vote')`); await synced(S => S.cat === 'vote');
   }
 
-  section('Zuordnen: eigener Modus mit Plätzen 10/20/30, ohne Antwortart; Reihenfolge ohne Variante');
+  section('Reihenfolge ohne Variante');
   {
-    await setMode('Zuordnen');
-    for (const v of [10, 30, 20]) { A.click(seg('zn', v)); await synced(S => S.zn === v); }
-    ok(A.pressed(seg('zn', 20)) && B.pressed(seg('zn', 20)) && !/st\('ans'/.test(A.html()), 'Plätze umschaltbar und synchron; „Zuordnen“ braucht keine Antwortart');
-    const nr = DATA.lists.find(l => l.type !== 'rank');
-    ok(new RegExp(`<option value="${nr.id}"[^>]*disabled`).test(A.html()) || !new RegExp(`<option value="${nr.id}"`).test(A.html()), 'Nur Ranglisten wählbar');
     await setMode('Reihenfolge');
     ok(!/st\('ans'/.test(A.html()) && !/st\('rv'/.test(A.html()), '„Reihenfolge“ braucht keine Antwortart (Antworten aus der Liste), eine Variante gibt es nicht');
     A.tx({ t: 'set', k: 'rv', v: 'zuordnen' }); await sl(60); ok(R.S.rv === undefined, 'Server nimmt die alte Variante nicht mehr an');
@@ -189,9 +186,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   section('Duell: Spielmodi beliebig oft an- und abwählen, Reihenfolge der Auswahl, Glücksrad');
   {
     A.click(`st('art','duell')`); await synced(S => S.art === 'duell');
+    ok(ALLMODES.every(m => A.pressed(card(m)) && B.pressed(card(m))) && R.S.dw === 'rad' && /Alle Modi sind dabei/.test(A.html()) && /Duell mit Glücksrad starten/.test(A.html()), 'Duell: alle sieben Modi sind von Anfang an gewählt, das Glücksrad ist eingestellt');
     let model = R.S.dm.slice(), bad = 0, lock = 0;
     for (let i = 0; i < 40; i++) {
-      const m = ALLMODES[(i * 5 + (i >> 1)) % 8];
+      const m = ALLMODES[(i * 5 + (i >> 1)) % ALLMODES.length];
       if (A.disabled(card(m))) { lock++; continue; }
       A.click(card(m));
       model = model.includes(m) ? model.filter(x => x !== m) : model.concat(m);
@@ -203,6 +201,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     for (const m of R.S.dm.slice()) { A.click(card(m)); await synced(S => !S.dm.includes(m)); }
     for (const m of ['Flaggenraten', 'Reihenfolge', 'Laenderraten']) { A.click(card(m)); await synced(S => S.dm.includes(m)); }
     const num = m => (A.html().match(new RegExp(`onclick="ltog\\('${m}'\\)"[\\s\\S]*?class="mcn"[^>]*>(\\d*)<`)) || [])[1];
+    ok(num('Flaggenraten') === '' && /3 von 7 Modi sind dabei/.test(B.html()) && /einen dieser 3 Modi, Veto/.test(B.html()), 'Mit Glücksrad: Haken statt Nummern, Hinweis auf 3 von 7 Modi');
+    A.click(seg('dw', 'folge')); await synced(S => S.dw === 'folge');
     ok(num('Flaggenraten') === '1' && num('Reihenfolge') === '2' && num('Laenderraten') === '3' && /Ablauf: <b>1<\/b> Flaggen raten → <b>2<\/b> Reihenfolge → <b>3<\/b> Länder raten/.test(B.html()), 'Nummern in Auswahlreihenfolge, Ablauf beim Mitspieler sichtbar');
     A.click(seg('dw', 'rad')); await synced(S => S.dw === 'rad'); ok(B.pressed(seg('dw', 'rad')) && /Glücksrad/.test(B.html()), 'Glücksrad wählbar und synchron');
     A.click(seg('dw', 'folge')); await synced(S => S.dw === 'folge');
@@ -214,6 +214,18 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     for (const v of [0, 2, 1]) { A.click(seg('maxd', v)); await synced(S => S.maxd === v); }
     ok(A.pressed(seg('maxd', 1)) && B.pressed(seg('maxd', 1)), 'Listen-Schwierigkeit umschaltbar');
     for (const v of [2, 1]) { A.click(seg('maxd', v)); await synced(S => S.maxd === v); } A.click(seg('maxd', 2)); await synced(S => S.maxd === 2);
+  }
+
+  section('Auswahlmenü: Duell öffnet immer mit allen Modi, alter Entwurf stört nicht');
+  {
+    const C = client({ d20draft: JSON.stringify({ art: 'duell', dm: { duell: ['Zuordnen'], einzel: ['Zuordnen'] }, S: { dw: 'folge', zn: 10, frt: 20 } }) });
+    const dcard = m => `dtog('${m}')`;
+    C.run("newGame('duell')");
+    ok(ALLMODES.every(m => C.pressed(dcard(m)) === true) && !/🧩|Zuordnen\b(?!<\/b><span>Mehrere)/.test(C.html().replace(/Flaggen zuordnen/g, '')), 'Alter Entwurf mit „Zuordnen“ und „Nacheinander“: alle sieben Modi gewählt, „Zuordnen“ ist weg');
+    ok(C.run("dS().dw") === 'rad' && C.run('dS().frt') === 20 && /🎡 Glücksrad/.test(C.html()), 'Glücksrad ist eingestellt, andere geänderte Werte bleiben');
+    C.click(dcard('Luftlinie')); ok(C.pressed(dcard('Luftlinie')) === false && C.pressed(dcard('Reihenfolge')) === true, 'Einzelne Modi lassen sich abwählen');
+    C.run("dart('einzel')"); C.run("dart('duell')"); ok(C.pressed(dcard('Luftlinie')) === false, 'Umschalten auf Einzelspiel und zurück ändert die Auswahl nicht');
+    C.run("scr='menu';render()"); C.run("newGame('duell')"); ok(C.pressed(dcard('Luftlinie')) === true, 'Beim nächsten Öffnen sind wieder alle gewählt');
   }
 
   section('Abstimmung: Stimme ändern, zurücknehmen, erneut wählen');

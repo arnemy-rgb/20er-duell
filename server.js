@@ -5,7 +5,7 @@
 //  - lib/wertung.js    Spielverwaltung und Punktesystem (Spieltyp, feste Reihenfolge, aktiver Spieler, Punkte, Sieg bei 3)
 //  - lib/einordnen.js  Rundenablauf für Reihenfolge und Luftlinie (ein aktiver Spieler, erster Fehler beendet die Runde)
 //  - lib/reihenfolge.js, lib/luftlinie.js  Aufgaben für diese Runden
-//  - lib/flaggame.js, lib/countryguess.js, lib/zuordnen.js und das Listen-Spiel hier unten: Modi mit eigenem Ablauf;
+//  - lib/flaggame.js, lib/countryguess.js und das Listen-Spiel hier unten: Modi mit eigenem Ablauf;
 //    ihr Sieger bekommt 1 Punkt im Spielstand
 //  - dieser Server: Räume, Lobby, Abstimmung, Glücksrad, Modus-Kachel, Ablaufsteuerung zwischen den Runden
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
@@ -21,13 +21,12 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const AMODE = 'Aufzaehlen'; // Listen-Modus mit Zügen, heißt im Spiel „Weißt du sie alle?“
 const RMODE = 'Reihenfolge', LMODE = 'Luftlinie'; // Zug-Runden: ein aktiver Spieler, Fehler → Punkt für den Nächsten
 const ROTMODES = [RMODE, LMODE];
-const ZMODE = 'Zuordnen'; // Ranglisten mit vollständiger Auswahlliste, alle gleichzeitig (lib/zuordnen.js)
 const FMODES = ['Flaggenraten', 'Flaggenzuordnen']; // Buzzer-Duelle ohne Liste
 const GMODE = 'Laenderraten'; // Länder raten: fünf Tipps, Buzzer, Globus oder Namenseingabe
 const UMODE = 'Laenderumrisse'; // Länderumrisse: der Umriss wird gezeichnet, Buzzer, Namenseingabe
 const COUNTS = [10, 15, 20, 30, 50, 0]; // 0 = alle
-const ALLMODES = [AMODE, RMODE, ZMODE, LMODE, ...FMODES, GMODE, UMODE];
-const LISTMODES = [AMODE, ZMODE]; // Modi, die je Spiel eine Liste brauchen (Abstimmung, Zufall, feste Liste)
+const ALLMODES = [AMODE, RMODE, LMODE, ...FMODES, GMODE, UMODE];
+const LISTMODES = [AMODE]; // Modi, die je Spiel eine Liste brauchen (Abstimmung, Zufall, feste Liste)
 const ARTS = ['duell', 'einzel']; // Duell (mehrere Spiele, steigende Punktwerte) oder Einzelspiel (ein Modus)
 const EZIEL = 3; // Einzelspiel Reihenfolge/Luftlinie: wer zuerst 3 Runden gewinnt
 const SD = require('./public/settings.js'); // Duell-Einstellungen: Werte, Standards, Relevanz je Modus (auch im Client)
@@ -42,9 +41,8 @@ const WHEEL_MS = 5200, VETO_MS = 12000, SHOW_MS = 2600, INTRO_MS = 5000, RULES_M
 const SHORT_MS = INTRO_MS; // Modus-Kachel, wenn der Modus in dieser Partie schon gespielt wurde: nur 5 s Vorstellung
 const NEXT_AUTO = () => +process.env.D20_NEXT_MS || mms(ROUND_NEXT_MS); // Zwischenstand: automatisch weiter (in Tests getrennt einstellbar)
 const VOTE_MS = 60000, VOTE_SHOW_MS = FAST ? 200 : 3500, DRAW_MS = FAST ? 100 : 2600, NEXT_MS = FAST ? 30 : 1400;
-const ZUL = require('./lib/zuordnen.js');
 const META = DATA.lists.map(l => ({ id: l.id, n: l.n, d: l.d, cat: l.cat, type: l.type, count: l.count, top: l.top || 0, sort: l.sort || null, u: l.u || '', fixed: !!l.fixed, alle: !!l.alle,
-  zok: l.type === 'rank' && ZUL.enough(ZUL.scope(l, 20)), rmax: l.type === 'rank' ? RF.maxN(l) : 0, map: !!l.map, mw: l.mapWhy || '', pts: l.pts || '', ver: l.ver ? l.ver.s : '' }));
+  rmax: l.type === 'rank' ? RF.maxN(l) : 0, map: !!l.map, mw: l.mapWhy || '', pts: l.pts || '', ver: l.ver ? l.ver.s : '' }));
 // Namen aller Staaten (für Kartenantworten, auch wenn das Land nicht in der Liste ist)
 const STATE_NAME = {};
 for (const L of DATA.lists) for (const it of L.items) if (/^[A-Z]{3}$/.test(it.key) && !STATE_NAME[it.key]) STATE_NAME[it.key] = it.name;
@@ -58,8 +56,6 @@ const OUTL = require('./lib/outlines.js').load();
 const CG = require('./lib/countryguess.js').create({ C: COUNTRIES, TIPDB, OUTL, TOP60: require('./lib/countries.js').TOP60, bcast: r => bcast(r), push: (r, m) => r.pl.forEach(p => send(p.ws, m)),
   onFinish: (r, F) => gameOver(r, F.res.win, F.kind === 'umriss' ? 'Länderumrisse' : 'Länder raten') });
 const FG = FLAGS.create({ DATA, match, bcast: r => bcast(r), onFinish: (r, F) => gameOver(r, F.res.win, F.kind === 'raten' ? 'Flaggen raten' : 'Flaggen zuordnen') });
-const ZU = require('./lib/zuordnen.js');
-const ZK = ZU.create({ bcast: r => bcast(r), onFinish: (r, K) => gameOver(r, K.res.win, K.L.n) });
 // ---------- Zug-Runden: Reihenfolge und Luftlinie ----------
 const GEO = require('./lib/geo.js').load();
 const LLM = require('./lib/luftlinie.js'), LLT = LLM.create({ GEO });
@@ -113,28 +109,21 @@ function playable(L, n) {
 }
 const label = (L, need) => L.top ? 'Top ' + need + ' – alle Plätze'
   : L.fixed ? (L.type === 'rank' ? 'Top ' + L.count + ' – alle Plätze' : 'alle ' + L.count + ' Einträge') : (need >= L.count ? 'alle ' + L.count + ' Einträge' : need + ' von ' + L.count + ' nennen');
-const zlabel = (L, items) => (items.length >= L.count ? 'alle ' + items.length + ' Plätze' : 'Top ' + items.length) + ' · ' + Math.ceil(items.length / ZU.PER) + ' Runden';
 // Passt eine Liste zu Antwortmodus und Spielmodus?
 //  - „Weißt du sie alle?“: nur Listen mit fester Lösungsmenge (L.alle), gesucht werden alle Einträge
 //  - „Reihenfolge“: Ranglisten mit genug klar unterscheidbaren Werten für die gewählte Aufgabengröße (S.ordn)
-//  - „Zuordnen“: Ranglisten mit mindestens 10 Plätzen im Spielumfang; Antworten kommen aus der Auswahlliste
 function fits(L, S, mode) {
-  const m = mode || S.mode, zu = m === ZMODE;
+  const m = mode || S.mode;
   if (m === RMODE) return RF.enough(L, S.ordn);
-  if (S.ans === 'map' && !L.map && !zu) return false;
+  if (S.ans === 'map' && !L.map) return false;
   if (m === AMODE && !L.alle) return false;
-  if (zu && L.type !== 'rank') return false;
-  if (zu && !ZU.enough(ZU.scope(L, S.zn))) return false;
   return true;
 }
 const eligible = (S, mode) => DATA.lists.filter(L => L.d <= S.maxd && fits(L, S, mode));
 function whyNot(L, S) {
-  const zu = S.mode === ZMODE;
   if (S.mode === RMODE) return RF.whyNot(L, S.ordn);
   if (S.mode === AMODE && !L.alle) return 'Zu groß für „Weißt du sie alle?“ – dort werden alle Einträge gesucht.';
-  if (zu && L.type !== 'rank') return '„Zuordnen“ gibt es nur für Ranglisten.';
-  if (zu && !ZU.enough(ZU.scope(L, S.zn))) return 'Zu wenige Plätze für „Zuordnen“ (mindestens ' + ZU.MIN + ').';
-  if (S.ans === 'map' && !L.map && !zu) return 'Diese Liste gibt es nur mit Texteingabe: ' + (L.mapWhy || 'auf dem Globus nicht sinnvoll spielbar.');
+  if (S.ans === 'map' && !L.map) return 'Diese Liste gibt es nur mit Texteingabe: ' + (L.mapWhy || 'auf dem Globus nicht sinnvoll spielbar.');
   return null;
 }
 
@@ -166,7 +155,6 @@ function bcast(r) {
     if (g) v.g = g;
     if (r.F && (ph === 'flag' || res)) v.f = FG.view(r, p.id);
     if (r.C && (ph === 'guess' || res)) v.c = CG.view(r, p.id);
-    if (r.K && (ph === 'rank' || res)) v.k = ZK.view(r, p.id);
     if (r.E && (ph === 'reihe' || ph === 'ende')) v.e = EN.view(r, p.id);
     if (ph === 'lobby' && r.S.dm.includes('Flaggenzuordnen')) v.fpool = FG.poolFor(r.S).length;
     if (vv) v.V = Object.assign({}, vv, { mine: r.V.votes[p.id] ?? null });
@@ -185,20 +173,19 @@ function modeWarn(S, m) {
   if (fixedL) return whyNot(fixedL, X);
   return eligible(X, m).length ? null : m === RMODE ? 'Keine Rangliste passt zu diesen Einstellungen.' : 'Keine Liste passt zu diesen Einstellungen.';
 }
-const MNAME = { Aufzaehlen: 'Weißt du sie alle?', Reihenfolge: 'Reihenfolge', Zuordnen: 'Zuordnen', Luftlinie: 'Luftlinie', Flaggenraten: 'Flaggen raten', Flaggenzuordnen: 'Flaggen zuordnen', Laenderraten: 'Länder raten', Laenderumrisse: 'Länderumrisse' };
+const MNAME = { Aufzaehlen: 'Weißt du sie alle?', Reihenfolge: 'Reihenfolge', Luftlinie: 'Luftlinie', Flaggenraten: 'Flaggen raten', Flaggenzuordnen: 'Flaggen zuordnen', Laenderraten: 'Länder raten', Laenderumrisse: 'Länderumrisse' };
 // Hinweise je Modus für das Auswahlmenü (nur nicht spielbare)
 function modeWarns(S) { const o = {}; ALLMODES.forEach(m => { const w = modeWarn(S, m); if (w) o[m] = w; }); return o; }
-// Startbar? Alle gewählten Modi müssen spielbar sein (Glücksrad: mindestens zwei spielbare)
+// Startbar? Alle gewählten Modi müssen spielbar sein (sie kommen alle aufs Glücksrad)
 function lobbyWarn(S) {
   const dm = S.dm || [];
   if (!dm.length) return 'Bitte mindestens einen Spielmodus auswählen.';
-  if (isRad(S)) return duelModes(S).length >= 2 ? null : 'Für das Glücksrad mindestens zwei spielbare Modi auswählen.';
   for (const m of dm) { const w = modeWarn(S, m); if (w) return dm.length > 1 ? '„' + MNAME[m] + '“: ' + w : w; }
   return null;
 }
-function stop(r) { clearTimeout(r.mt); clearTimeout(r.tm); clearTimeout(r.at); clearTimeout(r.vt); if (r.F) FG.stop(r); if (r.C) CG.stop(r); if (r.K) ZK.stop(r); if (r.E) EN.stop(r); }
+function stop(r) { clearTimeout(r.mt); clearTimeout(r.tm); clearTimeout(r.at); clearTimeout(r.vt); if (r.F) FG.stop(r); if (r.C) CG.stop(r); if (r.E) EN.stop(r); }
 // Zustand der Spielmodi leeren (vor jeder neuen Runde, damit nie ein alter Modus angezeigt wird)
-function clearModes(r) { r.G = null; r.T = null; r.V = null; r.F = null; r.C = null; r.K = null; r.E = null; r.R = null; r.N = null; }
+function clearModes(r) { r.G = null; r.T = null; r.V = null; r.F = null; r.C = null; r.E = null; r.R = null; r.N = null; }
 function gc(r) {
   if (!r.pl.every(p => !p.on)) return;
   clearTimeout(r.gc);
@@ -207,7 +194,7 @@ function gc(r) {
 
 // ---------- Einstellungen ----------
 // Jede Änderung wird hier geprüft; ungültige Werte werden ignoriert. Gültige Werte stehen in public/settings.js.
-// dm = ausgewählte Spielmodi in der gewählten Reihenfolge (sie werden nacheinander gespielt), mode = der erste davon.
+// dm = ausgewählte Spielmodi (Standard im Duell: alle; ohne Glücksrad werden sie in dieser Reihenfolge gespielt), mode = der erste davon.
 function setS(r, k, v) {
   const S = r.S;
   if (k === 'mode') { if (ALLMODES.includes(v)) { S.dm = [v]; S.mode = v; fixS(S); } return; }
@@ -224,13 +211,12 @@ function setS(r, k, v) {
     if (v === 'rad' || v === 'folge') { S.art = 'duell'; return setS(r, 'dw', v); }
     if (!ARTS.includes(v)) return;
     if (v === 'einzel' && S.dm.length > 1) { S.dmx = S.dm.slice(); S.dm = S.dm.slice(0, 1); } // Duell-Auswahl merken
-    if (v === 'duell' && S.art === 'einzel' && S.dmx) { const x = S.dm[0]; S.dm = S.dmx.concat(x && !S.dmx.includes(x) ? [x] : []); delete S.dmx; } // und wiederherstellen
+    if (v === 'duell' && S.art === 'einzel') { const x = S.dm[0], d = S.dmx || ALLMODES; S.dm = d.concat(x && !d.includes(x) ? [x] : []); delete S.dmx; } // und wiederherstellen, sonst alle Modi
     S.art = v; if (S.dm.length) S.mode = S.dm[0];
     return fixS(S);
   }
-  if (k === 'dw') { // Reihenfolge der Modi im Duell
+  if (k === 'dw') { // Glücksrad oder nacheinander; wird nie von selbst zurückgesetzt
     if (!['folge', 'rad'].includes(v)) return;
-    if (v === 'rad' && S.dm.length < 2) S.dm = [S.mode].concat(ALLMODES.filter(m => m !== S.mode)); // Glücksrad ohne Auswahl: alle Modi
     S.dw = v; return fixS(S);
   }
   if (k === 'cat') {
@@ -242,14 +228,13 @@ function setS(r, k, v) {
   if (k === 'fzc') { if (Array.isArray(v) && v.length <= 12 && v.every(x => FLAGS.CONTS.includes(x))) S.fzc = [...new Set(v)]; return; }
   if (SD.ok(k, v)) S[k] = v;
 }
-const isRad = S => S.art !== 'einzel' && S.dw === 'rad';
+const isRad = SD.isRad; // Duell mit Glücksrad und mindestens zwei Modi
 function fixS(S) {
-  if (S.dw === 'rad' && S.dm.length < 2) S.dw = 'folge';
   if (DATA.byId[S.cat] && (SD.nCat(S) !== 1 || isRad(S))) S.cat = 'vote';
 }
 // Raumeinstellungen: Standardwerte, dann die übergebenen Werte (z. B. aus dem Auswahlmenü beim Erstellen) in fester Reihenfolge
 function newS(inp) {
-  const r = { S: Object.assign({ cat: 'vote', n: 20, mode: AMODE, dm: [AMODE], art: 'duell' }, SD.defaults()) };
+  const r = { S: Object.assign({ cat: 'vote', n: 20, mode: AMODE, dm: ALLMODES.slice(), art: 'duell' }, SD.defaults()) };
   if (inp && typeof inp === 'object' && !Array.isArray(inp)) {
     if ('art' in inp) setS(r, 'art', inp.art);
     if ('dm' in inp) setS(r, 'dm', inp.dm);
@@ -276,7 +261,7 @@ function voteOptions(r) { return shuf(pool(r, VOTE_N)).slice(0, VOTE_N).map(l =>
 const newM = old => ({ used: [], lastList: null, llRecent: old ? old.llRecent || [] : [], rfLists: [], rfUsed: {} });
 
 // ---------- Ablauf ----------
-// Duell: Spiel 1, 2, 3 … mit den gewählten Modi nacheinander (danach wieder von vorn) oder per Glücksrad. Spiel n bringt
+// Duell: Spiel 1, 2, 3 … mit den gewählten Modi per Glücksrad (Standard) oder nacheinander (danach wieder von vorn). Spiel n bringt
 // dem Sieger n Punkte (lib/wertung.js); das Duell endet, sobald jemand uneinholbar vorn liegt.
 // Einzelspiel: ein Modus. Reihenfolge/Luftlinie: Runden, bis jemand 3 gewonnen hat; alle anderen: ein Spiel nach den
 // Regeln des Modus. Die Modus-Kachel mit den Regeln kommt beim ersten Mal ausführlich, bei Wiederholungen kurz; im
@@ -288,7 +273,7 @@ function startMatch(r, P) {
   r.duel = r.S.art !== 'einzel';
   if (r.duel) r.P = P || WERT.create(ids, { games: r.S.dr, start: st });
   else r.P = ROTMODES.includes(r.S.mode) ? (P || WERT.create(ids, { ziel: EZIEL, start: st })) : null;
-  r.rad = r.duel && r.S.dw === 'rad' ? { modes: duelModes(r.S), base: r.S.mode } : null;
+  r.rad = isRad(r.S) ? { modes: r.S.dm.slice(), base: r.S.mode } : null;
   r.seq = r.rad ? null : r.duel ? r.S.dm.slice() : [r.S.mode];
   return r.rad ? wheelRound(r) : nextGame(r);
 }
@@ -358,10 +343,6 @@ function startMode(r, mode, listId) {
   if (mode === GMODE) return CG.newGame(r);
   if (mode === UMODE) return CG.newGame(r, 'umriss');
   if (FMODES.includes(mode)) return FG.newGame(r);
-  if (mode === ZMODE) { // Zuordnen: die ersten zn Plätze der Rangliste
-    const L = DATA.byId[listId]; r.M.used.push(L.id); r.M.lastList = L.id;
-    return ZK.newGame(r, L, ZU.scope(L, r.S.zn));
-  }
   return newGame(r, listId, mode);
 }
 // Spielende eines Modus mit eigenem Ablauf. Duell: der alleinige Sieger bekommt den Punktwert des Spiels, bei
@@ -523,32 +504,33 @@ function finish(r) {
 // ---------- Glücksrad, Veto und Regeln-Bildschirm ----------
 const tok4 = () => crypto.randomBytes(4).toString('hex');
 const online = r => r.pl.filter(p => p.on);
-// Ein Modus ist im Glücksrad wählbar, wenn er mit den Raumeinstellungen spielbar ist (z. B. passende Listen vorhanden)
-const modeOk = (S, m) => !modeWarn(Object.assign({}, S, { cat: 'vote' }), m);
-const duelModes = S => (S.dm || ALLMODES).filter(m => ALLMODES.includes(m) && modeOk(S, m)); // in der gewählten Reihenfolge
 function wheelRound(r) {
   stop(r); clearModes(r);
   const modes = r.rad.modes;
-  r.W = { id: tok4(), round: r.P.round + 1, opts: modes, spins: [DUEL.spin(modes.length)], off: [0.2 + Math.random() * 0.6], t0: Date.now(), dur: mms(WHEEL_MS), stage: 'spin', veto: {}, dl: 0, res: null };
+  r.W = { id: tok4(), round: r.P.round + 1, opts: modes, spins: [DUEL.spin(modes.length)], off: [0.2 + Math.random() * 0.6], t0: Date.now(), dur: mms(WHEEL_MS), stage: 'spin', veto: {}, out: null, dl: 0, res: null };
   r.phase = 'wheel'; bcast(r);
   const wid = r.W.id; r.mt = setTimeout(() => { if (r.W && r.W.id === wid) vetoStart(r); }, r.W.dur);
 }
 function vetoStart(r) {
   const W = r.W; W.stage = 'veto'; W.dl = Date.now() + mms(VETO_MS); bcast(r);
-  const wid = W.id; r.mt = setTimeout(() => { if (r.W && r.W.id === wid && W.stage === 'veto') vetoClose(r); }, mms(VETO_MS));
+  const wid = W.id; r.mt = setTimeout(() => { if (r.W && r.W.id === wid && W.stage === 'veto') vetoClose(r); }, mms(VETO_MS)); // wer nicht abstimmt, ist einverstanden
 }
 function veto(r, p, v) {
   const W = r.W; if (r.phase !== 'wheel' || !W || W.stage !== 'veto' || W.veto[p.id] != null) return; // jeder einmal
   W.veto[p.id] = !!v;
-  if (online(r).every(q => W.veto[q.id] != null)) vetoClose(r); else bcast(r);
+  if (vetoState(r).done !== null) vetoClose(r); else bcast(r);
+}
+// Stand der Abstimmung: es zählen nur verbundene Spieler. done: true/false, sobald das Ergebnis feststeht
+function vetoState(r) {
+  const on = online(r), V = r.W.veto, yes = on.filter(p => V[p.id] === true).length, no = on.filter(p => V[p.id] === false).length;
+  return { yes, no, n: on.length, need: DUEL.vetoNeed(on.length), done: DUEL.vetoDone(yes, no, on.length) };
 }
 function vetoClose(r) {
-  const W = r.W; clearTimeout(r.mt);
-  const n = r.pl.length, need = DUEL.vetoNeed(n), cnt = Object.values(W.veto).filter(Boolean).length;
-  W.res = { cnt, need, n, veto: cnt >= need };
+  const W = r.W, a = vetoState(r); clearTimeout(r.mt);
+  W.res = { cnt: a.yes, need: a.need, n: a.n, veto: a.done === true };
   const wid = W.id;
-  if (W.res.veto) { // genau ein zweites Drehen, danach verbindlich
-    W.spins.push(DUEL.spin(W.opts.length)); W.off.push(0.2 + Math.random() * 0.6); W.t0 = Date.now(); W.stage = 'spin2'; bcast(r);
+  if (W.res.veto) { // genau ein zweites Drehen ohne den abgelehnten Modus, danach verbindlich
+    W.out = W.spins[0]; W.spins.push(DUEL.respin(W.opts.length, W.out)); W.off.push(0.2 + Math.random() * 0.6); W.t0 = Date.now(); W.stage = 'spin2'; bcast(r);
     r.mt = setTimeout(() => { if (r.W && r.W.id === wid) { W.stage = 'final'; bcast(r); r.mt = setTimeout(() => { if (r.W && r.W.id === wid) prepRound(r); }, mms(SHOW_MS)); } }, W.dur);
   } else { W.stage = 'final'; bcast(r); r.mt = setTimeout(() => { if (r.W && r.W.id === wid) prepRound(r); }, mms(SHOW_MS)); }
 }
@@ -568,7 +550,7 @@ function rules(r, mode, listId, go) {
   const L = listId ? DATA.byId[listId] : null, P = r.P;
   const short = !!(r.seen && r.seen.has(mode)), ms = mms(short ? SHORT_MS : RULES_MS); // schon gespielt: kurze Kachel
   if (r.seen) r.seen.add(mode);
-  r.R = { id: tok4(), mode, list: L ? { n: L.n, d: L.d, type: L.type, lbl: mode === ZMODE ? zlabel(L, ZU.scope(L, r.S.zn)) : label(L, playable(L, r.S.n).need), theme: L.cat } : null,
+  r.R = { id: tok4(), mode, list: L ? { n: L.n, d: L.d, type: L.type, lbl: label(L, playable(L, r.S.n).need), theme: L.cat } : null,
     no: P ? P.round + 1 : 1, w: P && !P.ziel ? WERT.weight(P.round + 1) : null, games: P ? P.games : null, ziel: P ? P.ziel : null,
     rot: ROTMODES.includes(mode), first: P && ROTMODES.includes(mode) ? WERT.starter(P, isOn(r)) : null,
     short, tot: ms, dl: Date.now() + ms, ready: new Set(), go };
@@ -591,7 +573,7 @@ function toLobby(r) {
 // nach Verbindungsabbruch: Abstimmungen/Bereit-Runden nicht an Abwesenden hängen lassen
 function metaRecheck(r) {
   const on = online(r); if (!on.length) return false;
-  if (r.phase === 'wheel' && r.W && r.W.stage === 'veto' && on.every(q => r.W.veto[q.id] != null)) { vetoClose(r); return true; }
+  if (r.phase === 'wheel' && r.W && r.W.stage === 'veto' && vetoState(r).done !== null) { vetoClose(r); return true; }
   if (r.phase === 'rules' && r.R && on.every(q => r.R.ready.has(q.id))) { rulesGo(r, r.R.id); return true; }
   if (r.phase === 'result' && r.N && r.N.ready.size && on.every(q => r.N.ready.has(q.id))) { goNext(r); return true; }
   return false;
@@ -603,7 +585,7 @@ function metaView(r, v, p) {
   if (r.N && r.phase === 'result') v.N = { ready: [...r.N.ready], rem: Math.max(0, r.N.dl - now), tot: NEXT_AUTO() };
   if (r.lastGame && (r.phase === 'result' || r.phase === 'ende')) v.lg = r.lastGame;
   if (W && r.phase === 'wheel') v.W = { round: W.round, opts: W.opts, spins: W.spins, off: W.off, stage: W.stage, el: now - W.t0, dur: W.dur, rem: W.stage === 'veto' ? Math.max(0, W.dl - now) : null, tot: mms(VETO_MS),
-    voted: Object.keys(W.veto).map(Number), mine: W.veto[p.id] ?? null, res: W.res, n: r.pl.length, need: DUEL.vetoNeed(r.pl.length) };
+    voted: Object.keys(W.veto).map(Number), mine: W.veto[p.id] ?? null, res: W.res, out: W.out, n: online(r).length, need: DUEL.vetoNeed(online(r).length) };
   if (r.seq) v.seq = r.seq;
   if (r.phase !== 'lobby') v.art = r.duel ? 'duell' : 'einzel';
   if (R && r.phase === 'rules') v.R = { id: R.id, mode: R.mode, list: R.list, no: R.no, w: R.w, games: R.games, ziel: R.ziel, rot: R.rot, first: R.first, art: r.duel ? 'duell' : 'einzel', rad: !!r.rad, short: R.short,
@@ -619,7 +601,7 @@ function leave(r, p) {
   }
   if (r.hp === p) { const n = r.pl.find(x => x.on); if (n) r.hp = n; }
   if (r.phase === 'vote') checkVote(r);
-  if (FG.recheck(r) || CG.recheck(r) || ZK.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
+  if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
   gc(r); bcast(r);
 }
 wss.on('connection', ws => {
@@ -672,7 +654,6 @@ wss.on('connection', ws => {
     if (EN.handle(r, me, m)) return;
     if (FG.handle(r, me, m)) return;
     if (CG.handle(r, me, m)) return;
-    if (ZK.handle(r, me, m)) return;
     if (m.t === 'vote') return vote(r, me, String(m.id || ''));
     if (m.t === 'veto') return veto(r, me, !!m.v);
     if (m.t === 'rready') return rulesReady(r, me);
@@ -702,11 +683,11 @@ wss.on('connection', ws => {
     me.ws = null; me.on = false;
     if (r.hp === me) { const n = r.pl.find(x => x.on); if (n) r.hp = n; }
     if (r.phase === 'vote') checkVote(r);
-    if (FG.recheck(r) || CG.recheck(r) || ZK.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
+    if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
     gc(r); bcast(r);
   });
 });
 
 if (require.main === module) srv.listen(PORT, () => console.log(`20er-Duell läuft auf http://localhost:${PORT} (${DATA.lists.length} Listen)`));
-module.exports = { srv, rooms, DATA, playable, voteOptions, eligible, fits, whyNot, FG, CG, ZK, ZU, EN, RF, LLT, LLM, GEO, WERT, COUNTRIES, TIPDB, OUTL, DUEL, ALLMODES, ROTMODES, SD,
-  _test: { finish, duelModes, startMatch, gameOver, matchEnd, einGame, newS, lobbyWarn, modeWarn, setS } };
+module.exports = { srv, rooms, DATA, playable, voteOptions, eligible, fits, whyNot, FG, CG, EN, RF, LLT, LLM, GEO, WERT, COUNTRIES, TIPDB, OUTL, DUEL, ALLMODES, ROTMODES, SD,
+  _test: { finish, startMatch, gameOver, matchEnd, einGame, newS, lobbyWarn, modeWarn, setS } };

@@ -35,7 +35,7 @@ const noHistory = h => !/>\s*Verlauf\s*</.test(h) && !/class="panel hist/.test(h
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
   const A = await mkcl(), B = await mkcl();
-  tx(A, { t: 'create', name: 'Arne', av: 0 }); await until(() => A.st);
+  tx(A, { t: 'create', name: 'Arne', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => A.st);
   tx(B, { t: 'join', code: A.st.code, name: 'Ben', av: 1 }); await until(() => B.st && A.st.pl.length === 2);
   const R = () => rooms.get(A.st.code), C = [A, B];
   const fresh = async set => {
@@ -121,19 +121,6 @@ const noHistory = h => !/>\s*Verlauf\s*</.test(h) && !/class="panel hist/.test(h
     const h = render(A.st);
     ok(count(h, /<button class="opt[ "]/g) === 0 && !/id="optq"/.test(h) && /id="globeslot"/.test(h), 'Client: keine Länderliste, kein Filterfeld, die Karte ist die Eingabe');
     ok(/class="pult/.test(h) && /id="buzz"/.test(h) && noHistory(h), 'Spielpult mit Buzzer, kein Verlauf');
-  }
-
-  section('Zuordnen (seit v8.1 eigener Modus): Liste immer vollständig');
-  {
-    await fresh({ mode: 'Zuordnen', cat: 'bevoelkerung', zn: 20 });
-    await until(() => A.st.ph === 'rank' && A.st.k && A.st.k.cur && A.st.k.cur.ph === 'place', 8000);
-    const opts = A.st.k.opts;
-    tx(A, { t: 'kput', slot: 0, item: 2 }); tx(A, { t: 'kput', slot: 1, item: 4 }); await until(() => A.st.k.cur.mine[1] === 4);
-    let h = render(A.st);
-    ok(count(h, /<button class="opt[ "]/g) === opts.length && count(h, /class="opt used"/g) === 2, 'Alle ' + opts.length + ' Einträge bleiben in der Liste; belegte zeigen ihren Platz');
-    tx(A, { t: 'kput', slot: 0, item: 4 }); await until(() => A.st.k.cur.mine[0] === 4);
-    ok(A.st.k.cur.mine[1] === 2, 'Belegten Eintrag wählen tauscht – kein Eintrag doppelt');
-    h = render(A.st); ok(/class="pult/.test(h) && noHistory(h) && !/k\.hist|Runde \d+<\/b><br>/.test(h), 'Spielpult, kein Verlauf');
   }
 
   tx(A, { t: 'tolobby' }); await sl(100);

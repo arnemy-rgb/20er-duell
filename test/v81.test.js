@@ -1,10 +1,10 @@
-// v8.1: Luftlinie (Städtedatenbank, Distanzen, Fairness, Gleichstände, Ablauf), Zuordnen mit vollständigen Auswahllisten,
+// v8.1: Luftlinie (Städtedatenbank, Distanzen, Fairness, Gleichstände, Ablauf),
 // Ranglisten-Definitionen, Umbenennung „Weißt du sie alle?“, feste Regelbeispiele ohne Spieldaten, übrige Modi unverändert.
 // node test/v81.test.js
 process.env.D20_META_SCALE = '0.004'; process.env.D20_TURN_SECS = '2'; process.env.D20_FLAG_SCALE = '0.05'; process.env.D20_RANK_SCALE = '0.2';
 process.env.D20_LUFT_SCALE = '0.2'; process.env.D20_EIN_SCALE = '0.02'; process.env.D20_NO_FLAGCDN = '1';
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const S = require('../server.js'), { srv, rooms, DATA, GEO, ZU, ALLMODES } = S;
+const S = require('../server.js'), { srv, rooms, DATA, GEO, ALLMODES } = S;
 const LUFT = require('../lib/luftlinie.js'), { haversine } = require('../lib/geo.js');
 const WebSocket = require('ws');
 const PORT = 3296;
@@ -17,7 +17,6 @@ const tx = (w, o) => w.send(JSON.stringify(o));
 const mkcl = () => new Promise(r => { const w = new WebSocket('ws://localhost:' + PORT); w.on('message', d => { const m = JSON.parse(d); if (m.t === 'st') w.st = m; }); w.on('open', () => r(w)); });
 // Einheitentests mit eigenen Instanzen (ohne Server-Broadcast)
 const LX = LUFT.create({ GEO }), EIN = require('../lib/einordnen.js');
-const ZK = require('../lib/zuordnen.js').create({ bcast() {}, onFinish() {} });
 const fakeRoom = (np = 2) => ({ pl: [...Array(np)].map((_, i) => ({ id: i, on: true, name: 'P' + i })), M: { llRecent: [] } });
 
 // Client ohne Browser rendern (gleiche Hülle wie test/ui.test.js)
@@ -131,50 +130,6 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
     X.stop(r);
   }
 
-  section('Zuordnen: vollständige Auswahlliste, vergebene Einträge, Gleichstände');
-  {
-    const r = fakeRoom(2);
-    for (const id of ['bevoelkerung', 'staedte_eu', 'flughaefen_pax', 'tourismus']) {
-      const L = DATA.byId[id], sc = ZU.scope(L, 20); ZK.newGame(r, L, sc); ZK.stop(r);
-      const v = ZK.view(r, 0), names = v.opts.map(o => o.n);
-      ok(names.length === sc.length && new Set(names).size === names.length && names.join('|') === names.slice().sort((a, b) => a.localeCompare(b, 'de')).join('|') && sc.every(it => names.includes(it.name)),
-        L.n + ': Auswahlliste mit allen ' + sc.length + ' Einträgen, alphabetisch, ohne Dubletten');
-      ok(r.K.plan.flat().length === sc.length && r.K.plan.every(rd => rd.length <= ZU.PER), 'Alle Plätze werden genau einmal abgefragt, höchstens ' + ZU.PER + ' je Runde');
-    }
-    const L = DATA.byId.flughaefen_pax, sc = ZU.scope(L, 20); ZK.newGame(r, L, sc);
-    await until(() => r.K.cur && r.K.cur.ph === 'place', 3000);
-    const K = r.K, tieRd = K.plan.findIndex(rd => rd.length === 5 && rd.every(i => K.opts[i].rank === 4));
-    ok(tieRd >= 0, 'Gleichstand (5 Flughäfen weniger als 1,4 % auseinander, gemeinsam Platz 4) wird in einer Runde abgefragt');
-    // bis zur Runde mit dem Gleichstand vorspulen
-    while (K.round - 1 !== tieRd) {
-      const c = K.cur; r.pl.forEach(p => { c.slots.forEach((s, i) => ZK.handle(r, p, { t: 'kput', slot: i, item: s.sol })); ZK.handle(r, p, { t: 'kdone' }); });
-      r.pl.forEach(p => ZK.handle(r, p, { t: 'ready' })); await until(() => K.cur.ph === 'place', 2000);
-    }
-    const c = K.cur, sol = c.slots.map(s => s.sol), rev = sol.slice().reverse();
-    sol.forEach((it, i) => ZK.handle(r, r.pl[0], { t: 'kput', slot: i, item: it })); rev.forEach((it, i) => ZK.handle(r, r.pl[1], { t: 'kput', slot: i, item: it }));
-    const v0 = ZK.view(r, 0);
-    ok(v0.cur.span.every(sp => sp && sp[0] === 4 && sp[1] === 8), 'Plätze werden als „4–8“ angezeigt');
-    r.pl.forEach(p => ZK.handle(r, p, { t: 'kdone' }));
-    ok(c.res[0].ok === 5 && c.res[1].ok === 5, 'Gleichauf liegende Einträge zählen in beliebiger Reihenfolge (beide 5/5)');
-    const solvedBefore = Object.keys(K.solved).length;
-    ZK.stop(r);
-    // zweite Runde einer frischen Partie: vergebene Einträge, ungültige Eingaben, Wandern
-    ZK.newGame(r, DATA.byId.tourismus, ZU.scope(DATA.byId.tourismus, 20)); await until(() => r.K.cur && r.K.cur.ph === 'place', 3000);
-    { const K = r.K, c1 = K.cur; r.pl.forEach(p => { c1.slots.forEach((s, i) => ZK.handle(r, p, { t: 'kput', slot: i, item: s.sol })); ZK.handle(r, p, { t: 'kdone' }); });
-      r.pl.forEach(p => ZK.handle(r, p, { t: 'ready' })); await until(() => K.cur.n === 2 && K.cur.ph === 'place', 2000);
-      const used = Number(Object.keys(K.solved)[0]), c2 = K.cur;
-      ZK.handle(r, r.pl[0], { t: 'kput', slot: 0, item: used });
-      ok(c2.asg[0][0] === null && ZK.view(r, 0).opts[used].r != null, 'Aufgelöste Einträge stehen mit Platz in der Liste und sind nicht mehr wählbar');
-      ZK.handle(r, r.pl[0], { t: 'kput', slot: 0, item: 999 }); ZK.handle(r, r.pl[0], { t: 'kput', slot: 99, item: c2.slots[0].sol });
-      ok(c2.asg[0].every(x => x === null), 'Ungültige Einträge oder Plätze werden ignoriert');
-      const free = K.opts.map((_, i) => i).filter(i => K.solved[i] == null);
-      ZK.handle(r, r.pl[0], { t: 'kput', slot: 0, item: free[0] }); ZK.handle(r, r.pl[0], { t: 'kput', slot: 1, item: free[0] });
-      ok(c2.asg[0][0] === null && c2.asg[0][1] === free[0], 'Ein Eintrag liegt höchstens auf einem Platz (wählt man ihn erneut, wandert er)');
-    }
-    ok(solvedBefore >= 5, 'Nach jeder Runde sind die abgefragten Plätze aufgelöst');
-    ZK.stop(r);
-  }
-
   section('Ranglisten und Listen: Definitionen');
   {
     const L = id => DATA.byId[id];
@@ -189,9 +144,6 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
     ok(ranks.every(l => l.src && l.y && l.desc && l.sort && l.sort.by), 'Jede Rangliste hat Quelle, Bezugsjahr, Definition und Sortiermerkmal');
     const ap = L('flughaefen_pax');
     ok(ap && ap.items.filter(i => i.rank === 4).length === 5 && /1 %/.test(ap.desc), 'Sonderregel: Werte unter 1 % Abstand teilen sich den Platz und stehen in der Beschreibung');
-    const zu = DATA.lists.filter(l => S.fits(l, { mode: 'Zuordnen', ans: 'text', zn: 20, maxd: 2 }));
-    ok(zu.length >= 20 && zu.every(l => l.type === 'rank' && ZU.scope(l, 20).length >= 10), '„Zuordnen“: ' + zu.length + ' Ranglisten mit mindestens 10 Plätzen');
-    ok(!zu.some(l => l.id === 'nachbarn'), 'Listen mit großen Gleichstandsgruppen (Meiste Nachbarstaaten) sind für „Zuordnen“ ausgeschlossen');
   }
 
   section('„Weißt du sie alle?“');
@@ -209,10 +161,10 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
     ok(DATA.lists.every(l => l.count >= 10), 'Alle Listen haben mindestens 10 Einträge (bei bis zu 8 Spielern kommt jeder dran)');
   }
 
-  section('Spielablauf über WebSocket: Luftlinie, Zuordnen, Glücksrad');
+  section('Spielablauf über WebSocket: Luftlinie, Glücksrad');
   await new Promise(r => srv.listen(PORT, r));
   const A = await mkcl(), B = await mkcl();
-  tx(A, { t: 'create', name: 'Arne', av: 0 }); await until(() => A.st);
+  tx(A, { t: 'create', name: 'Arne', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => A.st);
   tx(B, { t: 'join', code: A.st.code, name: 'Ben', av: 1 }); await until(() => B.st && A.st.pl.length === 2);
   const R = () => rooms.get(A.st.code);
   const fresh = async set => {
@@ -222,7 +174,7 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
     tx(A, { t: 'start' });
   };
   {
-    ok(ALLMODES.includes('Luftlinie') && ALLMODES.includes('Zuordnen') && !A.st.mw.Luftlinie && !A.st.mw.Zuordnen, 'Luftlinie und Zuordnen in der Modusauswahl spielbar');
+    ok(ALLMODES.includes('Luftlinie') && !A.st.mw.Luftlinie, 'Luftlinie in der Modusauswahl spielbar');
     await fresh({ art: 'einzel', mode: 'Luftlinie' });
     await until(() => A.st.ph === 'rules'); ok(A.st.R.mode === 'Luftlinie' && !A.st.R.list && A.st.R.rot, 'Regel-Kachel vor dem Spiel, ohne Liste, reihum');
     tx(A, { t: 'rready' }); tx(B, { t: 'rready' });
@@ -239,34 +191,12 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
     ok(/Luftlinie/.test(h) && /\d km/.test(h) && !/undefined|NaN/.test(h), 'Auflösung mit Entfernungen, ohne Fehler');
   }
   {
-    await fresh({ art: 'einzel', mode: 'Zuordnen', cat: 'tourismus', zn: 10 });
-    await until(() => A.st.ph === 'rules'); ok(A.st.R.mode === 'Zuordnen' && /Top 10 · 2 Runden/.test(A.st.R.list.lbl), 'Zuordnen: Regel-Kachel mit Liste und Umfang (' + A.st.R.list.lbl + ')');
-    tx(A, { t: 'rready' }); tx(B, { t: 'rready' });
-    await until(() => A.st.ph === 'rank' && A.st.k.cur && A.st.k.cur.ph === 'place');
-    const k = A.st.k;
-    ok(k.opts.length === 10 && k.cur.slots.length === 5 && k.opts.every(o => o.r == null && o.v === undefined), 'Auswahlliste mit allen 10 Ländern, ohne Plätze und Werte vor der Auflösung');
-    let h = render(A.st);
-    ok((h.match(/<button class="opt/g) || []).length === 10 && /Auswahlliste/.test(h) && !/undefined|NaN/.test(h), 'Ansicht zeigt alle 10 Einträge zur Auswahl');
-    for (let rd = 0; rd < 2; rd++) {
-      await until(() => A.st.k.cur.n === rd + 1 && A.st.k.cur.ph === 'place');
-      const sol = R().K.cur.slots.map(s => s.sol);
-      sol.forEach((it, i) => tx(A, { t: 'kput', slot: i, item: it })); [...sol].reverse().forEach((it, i) => tx(B, { t: 'kput', slot: i, item: it }));
-      await until(() => A.st.k.cur.mine.every(x => x != null) && B.st.k.cur.mine.every(x => x != null));
-      tx(A, { t: 'kdone' }); tx(B, { t: 'kdone' }); await until(() => A.st.k.cur.ph === 'reveal');
-      if (rd === 0) { h = render(B.st); ok(/Auflösung/.test(h) && (h.match(/class="kslot rev/g) || []).length === 5, 'Auflösung je Platz mit Lösung'); }
-      tx(A, { t: 'ready' }); tx(B, { t: 'ready' });
-    }
-    await until(() => A.st.ph === 'result');
-    ok(A.st.k.res.rk[0].id === A.st.me && A.st.k.res.rk[0].pts === 10 && A.st.k.opts.every(o => o.r != null), 'Alles richtig: 10 Punkte; am Ende ist die ganze Rangliste aufgelöst');
-    h = render(A.st); ok(/Die Rangliste/.test(h) && !/undefined|NaN/.test(h), 'Ergebnis mit kompletter Rangliste');
-  }
-  {
-    await fresh({ art: 'duell', dm: ['Luftlinie', 'Zuordnen'], dw: 'rad', cat: 'rand' });
-    await until(() => A.st.ph === 'wheel'); ok(A.st.W.opts.join() === 'Luftlinie,Zuordnen', 'Glücksrad mit den gewählten Modi');
+    await fresh({ art: 'duell', dm: ['Luftlinie', 'Laenderumrisse'], dw: 'rad', cat: 'rand' });
+    await until(() => A.st.ph === 'wheel'); ok(A.st.W.opts.join() === 'Luftlinie,Laenderumrisse', 'Glücksrad mit den gewählten Modi');
     tx(A, { t: 'veto', v: false }); tx(B, { t: 'veto', v: false });
     await until(() => A.st.ph === 'rules'); const m = A.st.R.mode; tx(A, { t: 'rready' }); tx(B, { t: 'rready' });
-    await until(() => (m === 'Luftlinie' ? A.st.ph === 'reihe' : A.st.ph === 'rank'));
-    ok(m === 'Luftlinie' ? !!A.st.e : !!A.st.k, 'Glücksrad-Runde startet den gezogenen Modus (' + m + ')');
+    await until(() => (m === 'Luftlinie' ? A.st.ph === 'reihe' : A.st.ph === 'guess'));
+    ok(m === 'Luftlinie' ? !!A.st.e : !!A.st.c, 'Glücksrad-Runde startet den gezogenen Modus (' + m + ')');
     tx(A, { t: 'tolobby' }); await until(() => A.st.ph === 'lobby');
   }
 
@@ -290,11 +220,11 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
 
   section('Regelkarten: feste Beispiele ohne Spieldaten');
   {
-    const modes = ['Aufzaehlen', 'Reihenfolge', 'Zuordnen', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse'];
+    const modes = ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse'];
     const ex = modes.map(m => ctx.__ex(m));
-    ok(ex.every(h => h && /Beispiel/.test(h) && /erfunden/.test(h)), 'Jeder der 8 Modi hat ein Beispiel, als „Beispiel – erfunden“ markiert');
+    ok(ex.every(h => h && /Beispiel/.test(h) && /erfunden/.test(h)), 'Jeder der 7 Modi hat ein Beispiel, als „Beispiel – erfunden“ markiert');
     ok(modes.every((m, i) => ctx.__ex(m) === ex[i] && ctx.__ex(m) === ctx.__ex(m)), 'Beispiele sind fest (bei jedem Aufruf gleich)');
-    ok(/Städte A bis E/.test(ex[3]) && !/\d km/.test(ex[3]), 'Luftlinie: erfundene Städte, nur Städtepaare (keine Entfernungen)');
+    ok(/Städte A bis E/.test(ex[2]) && !/\d km/.test(ex[2]), 'Luftlinie: erfundene Städte, nur Städtepaare (keine Entfernungen)');
     // kein Beispiel darf echte Spieldaten enthalten: Ländernamen, Städte der Datenbank, Listennamen, Listeneinträge
     const words = new Set();
     DATA.lists.forEach(l => { words.add(l.n); l.items.forEach(it => { words.add(it.name); }); });

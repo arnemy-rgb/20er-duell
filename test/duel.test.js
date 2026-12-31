@@ -5,7 +5,7 @@ process.env.D20_FLAG_SCALE = '0.03';
 process.env.D20_META_SCALE = '0.05'; // Glücksrad 0,26 s, Veto 0,6 s, Regeln 1,5 s, Zwischenstand 2,25 s
 process.env.D20_NO_FLAGCDN = '1';
 const WebSocket = require('ws');
-const { srv, rooms, DUEL, ALLMODES, COUNTRIES, FG, WERT, _test } = require('../server.js');
+const { srv, rooms, DUEL, ALLMODES, SD, COUNTRIES, FG, WERT, _test } = require('../server.js');
 const PORT = 3292;
 const sl = ms => new Promise(r => setTimeout(r, ms));
 let fail = 0, n = 0;
@@ -48,17 +48,28 @@ async function pass(R, ws) { // Glücksrad ohne Veto, Regeln sofort bestätigen
     ok([2, 3, 4, 5, 6, 7, 8].map(DUEL.vetoNeed).join() === '2,2,3,3,4,4,5', 'Veto braucht mehr als die Hälfte: 2→2, 3→2, 4→3, 5→3, 6→4, 7→4, 8→5');
     const cnt = Array(8).fill(0), N = 160000; for (let i = 0; i < N; i++) cnt[DUEL.spin(8)]++;
     ok(cnt.every(c => Math.abs(c - N / 8) < N / 8 * 0.04), 'Glücksrad gleichverteilt (8 Modi, je ' + cnt.map(c => (100 * c / N).toFixed(1)).join('/') + ' %)');
+    let same = 0; const c2 = Array(7).fill(0); for (let i = 0; i < 70000; i++) { const x = DUEL.respin(7, 3); if (x === 3) same++; c2[x]++; }
+    ok(!same && c2.every((c, i) => i === 3 ? c === 0 : Math.abs(c - 70000 / 6) < 700), 'Zweites Drehen: nie der abgelehnte Modus, die anderen gleich oft');
+    ok(DUEL.respin(2, 0) === 1 && DUEL.respin(2, 1) === 0, 'Bei zwei Modi kommt nach dem Veto der andere');
+    ok(DUEL.vetoDone(1, 0, 2) === null && DUEL.vetoDone(0, 1, 2) === false && DUEL.vetoDone(2, 0, 3) === true && DUEL.vetoDone(1, 1, 3) === null && DUEL.vetoDone(1, 2, 4) === false, 'Abstimmung endet, sobald das Ergebnis feststeht');
     ok(DUEL.weight === undefined && DUEL.award === undefined, 'Keine eigene Duell-Wertung mehr (Punkte nur in lib/wertung.js)');
   }
 
   section('Lobby: Duell mit Glücksrad, Modusauswahl');
   {
-    const { ws, R } = await lobby(2, { dw: 'rad' });
-    ok(ws[0].st.S.art === 'duell' && ws[0].st.S.dw === 'rad' && ws[0].st.S.dm.length === 8 && !ws[0].st.warn && ws[0].st.S.dr === 5 && ws[0].st.S.bo === undefined, 'Duell mit Glücksrad: alle acht Modi, 5 Spiele (Standard), kein „Best of“');
+    const { ws, R } = await lobby(2, {}); // ohne jede Einstellung
+    ok(ws[0].st.S.art === 'duell' && ws[0].st.S.dw === 'rad' && ws[0].st.S.dm.join() === ALLMODES.join() && ALLMODES.length === 7 && !ws[0].st.warn && ws[0].st.S.dr === 5 && ws[0].st.S.bo === undefined, 'Duell mit Glücksrad: alle sieben Modi, 5 Spiele (Standard), kein „Best of“');
     tx(ws[0], { t: 'set', k: 'dw', v: 'folge' }); tx(ws[0], { t: 'set', k: 'art', v: 'rad' }); await until(() => ws[0].st.S.dw === 'rad'); ok(ws[0].st.S.art === 'duell', 'Alter Name „rad“ wird als Duell mit Glücksrad verstanden');
-    ok(Object.keys(ws[0].st.mw).length === 0, 'Alle acht Spielmodi sind spielbar');
+    ok(Object.keys(ws[0].st.mw).length === 0, 'Alle sieben Spielmodi sind spielbar');
     tx(ws[0], { t: 'set', k: 'dm', v: ['Laenderraten'] }); await until(() => ws[0].st.S.dm.length === 1);
-    ok(ws[0].st.S.dw === 'folge' && !ws[0].st.warn, 'Nur noch ein Modus: kein Glücksrad, der Modus wird jedes Spiel gespielt');
+    ok(ws[0].st.S.dw === 'rad' && !SD.isRad(ws[0].st.S) && !ws[0].st.warn, 'Nur noch ein Modus: kein Rad, die Einstellung „Glücksrad“ bleibt aber stehen');
+    tx(ws[0], { t: 'set', k: 'dm', v: ['Laenderraten', 'Luftlinie'] }); await until(() => ws[0].st.S.dm.length === 2);
+    ok(SD.isRad(ws[0].st.S), 'Zweiten Modus wieder dazugewählt: Das Glücksrad ist sofort wieder aktiv');
+    tx(ws[0], { t: 'set', k: 'art', v: 'einzel' }); await until(() => ws[0].st.S.art === 'einzel' && ws[0].st.S.dm.length === 1); tx(ws[0], { t: 'set', k: 'art', v: 'duell' }); await until(() => ws[0].st.S.art === 'duell');
+    ok(ws[0].st.S.dm.join() === 'Laenderraten,Luftlinie', 'Einzelspiel und zurück: die Duell-Auswahl bleibt');
+    tx(ws[0], { t: 'set', k: 'dm', v: ['Flaggenzuordnen', 'Luftlinie'] }); tx(ws[0], { t: 'set', k: 'fzc', v: [] }); await until(() => ws[0].st.S.fzc.length === 0);
+    ok(/Flaggen zuordnen/.test(ws[0].st.warn || ''), 'Nicht spielbarer Modus auf dem Rad sperrt den Start mit Begründung');
+    tx(ws[0], { t: 'set', k: 'dm', v: ['Laenderraten'] }); await until(() => ws[0].st.S.dm.length === 1);
     tx(ws[1], { t: 'set', k: 'dm', v: ALLMODES }); await sl(60); ok(ws[0].st.S.dm.length === 1, 'Nur der Gastgeber ändert Einstellungen');
     close(ws);
   }
@@ -81,7 +92,7 @@ async function pass(R, ws) { // Glücksrad ohne Veto, Regeln sofort bestätigen
       const stages = new Set(); const t0 = Date.now();
       while (R.phase === 'wheel' && Date.now() - t0 < 4000) { stages.add(R.W.stage); await sl(5); }
       ok(R.phase === 'rules', 'Danach Regeln-Bildschirm');
-      if (vetos >= need) ok(stages.has('spin2') && !stages.has('veto') && !!R.R, 'Nach erfolgreichem Veto: genau ein zweites Drehen, kein weiteres Veto');
+      if (vetos >= need) ok(stages.has('spin2') && !stages.has('veto') && !!R.R, 'Nach erfolgreichem Veto: genau ein zweites Drehen, kein weiteres Veto'), ok(R.R.mode !== first, 'Der abgelehnte Modus kommt nicht noch einmal');
       else ok(R.R.mode === first, 'Ohne Veto wird das erste Ergebnis gespielt');
       close(ws); await sl(20);
     }
@@ -188,6 +199,21 @@ async function pass(R, ws) { // Glücksrad ohne Veto, Regeln sofort bestätigen
     await win(R, ws, 0); await until(() => R.phase === 'result' && R.N);
     tx(ws[0], { t: 'dnext' }); tx(ws[1], { t: 'dnext' }); await until(() => R.phase === 'wheel', 1500);
     ok(R.phase === 'wheel', 'Zwischenstand: alle verbundenen Spieler bereit → weiter');
+    close(ws);
+  }
+  {
+    // Mehrheit unter den verbundenen Spielern: 4 Spieler, einer weg → 2 Vetos von 3 reichen
+    const { ws, R } = await lobby(4, { dm: ['Laenderraten', 'Laenderumrisse', 'Luftlinie'], dw: 'rad' });
+    tx(ws[0], { t: 'start' }); await until(() => R.phase === 'wheel' && R.W.stage === 'veto'); ws[3].close(); await until(() => ws[0].st.W.n === 3);
+    ok(ws[0].st.W.need === 2, 'Einer getrennt: nötig sind 2 von 3 Stimmen');
+    tx(ws[0], { t: 'veto', v: true }); tx(ws[1], { t: 'veto', v: true }); await until(() => R.W.res, 400);
+    ok(R.W.res && R.W.res.veto && R.W.out === R.W.spins[0] && R.W.spins[1] !== R.W.spins[0], 'Zwei Vetos genügen, sofort zweites Drehen ohne den abgelehnten Modus');
+    close(ws);
+  }
+  {
+    const { ws, R } = await lobby(2, { dm: ['Laenderraten', 'Laenderumrisse'], dw: 'rad' });
+    tx(ws[0], { t: 'start' }); await until(() => R.phase === 'wheel' && R.W.stage === 'veto'); await until(() => R.phase === 'rules', 3000);
+    ok(R.phase === 'rules', 'Niemand stimmt ab: gilt als einverstanden');
     close(ws);
   }
 

@@ -19,7 +19,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() 
 async function room(n, settings = {}) {
   const cs = [];
   for (let i = 0; i < n; i++) cs.push(await client());
-  tx(cs[0], { t: 'create', name: 'P0', av: 0 }); await until(() => cs[0].st);
+  tx(cs[0], { t: 'create', name: 'P0', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => cs[0].st);
   for (let i = 1; i < n; i++) { tx(cs[i], { t: 'join', code: cs[0].st.code, name: 'P' + i, av: i }); await until(() => cs[i].st); }
   await set(cs[0], settings);
   return cs;

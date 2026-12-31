@@ -208,7 +208,7 @@ const waitPlay = X => until(() => X.R().phase === 'reihe' && X.R().E && X.R().E.
 
   section('Duell über mehrere Modi: nacheinander, Punktwert je Spiel, vorzeitiges Ende, Gewinnerbildschirm');
   {
-    const X = await room(2, { art: 'duell', dm: ['Reihenfolge', 'Luftlinie'], dr: 3 }), R = X.R;
+    const X = await room(2, { art: 'duell', dm: ['Reihenfolge', 'Luftlinie'], dr: 3, dw: 'folge' }), R = X.R;
     tx(X.A, { t: 'start' }); await waitPlay(X);
     const modes = [], after2 = [];
     let guard = 0;
@@ -224,6 +224,7 @@ const waitPlay = X => until(() => X.R().phase === 'reihe' && X.R().E && X.R().E.
     ok(modes[0] === 'Reihenfolge' && modes[1] === 'Luftlinie', 'Gewählte Modi nacheinander: ' + modes.join(', '));
     ok(after2[0] && after2[0][0] === 3 && after2[0][1] === 0 && after2[1] === false, 'Nach Spiel 2: 3 : 0 – Spiel 3 (3 Punkte) könnte noch zum Gleichstand führen, also weiter');
     ok(R().phase === 'ende' && P.win === 0 && P.pts[0] === 6 && P.played === 3 && !P.early, 'Spiel 3 an Spieler 1: 6 : 0, Duell entschieden');
+    await until(() => X.W.every(w => w.st.ph === 'ende' && w.st.P));
     ok(X.A.st.ph === 'ende' && X.W[1].st.P.win === 0, 'Gewinnerbildschirm bei allen');
     tx(X.W[1], { t: 'eput', item: 1, pos: 0 }); tx(X.A, { t: 'dnext' }); tx(X.A, { t: 'set', k: 'dr', v: 7 }); await sl(80);
     ok(R().phase === 'ende' && P.pts[0] === 6 && R().S.dr === 3, 'Nach dem Ende ändert keine Eingabe mehr etwas');
@@ -234,7 +235,7 @@ const waitPlay = X => until(() => X.R().phase === 'reihe' && X.R().E && X.R().E.
 
   section('Spiele mit eigener Wertung im Duell: Sieger bekommt den Punktwert');
   {
-    const X = await room(3, { art: 'duell', dm: ['Flaggenraten', 'Laenderraten'], dr: 5 }), R = X.R;
+    const X = await room(3, { art: 'duell', dm: ['Flaggenraten', 'Laenderraten'], dr: 5, dw: 'folge' }), R = X.R;
     tx(X.A, { t: 'start' }); await until(() => R().phase === 'flag' && R().F, 8000);
     ok(R().P.cur.no === 1 && R().P.cur.w === 1 && R().S.mode === 'Flaggenraten', 'Spiel 1: Flaggen raten, 1 Punkt');
     const F = R().F; F.pts = { 0: 0, 1: 12, 2: 3 }; S._test.gameOver(R(), [1], 'Flaggen raten'); R().phase = 'result';
@@ -276,11 +277,11 @@ const waitPlay = X => until(() => X.R().phase === 'reihe' && X.R().E && X.R().E.
     const w = await mkcl();
     tx(w, { t: 'check', S: { dm: ['Flaggenzuordnen', 'Reihenfolge'], fzc: ['OC'], fzr: 20, fzp: 10 } }); await until(() => w.last && w.last.t === 'chk');
     ok(w.last.warn && /Flaggen zuordnen/.test(w.last.warn), 'Prüfung vor dem Erstellen: unspielbare Einstellung wird gemeldet (' + w.last.warn + ')');
-    tx(w, { t: 'check', S: { dm: ['Luftlinie', 'Aufzaehlen'], dr: 7, dw: 'rad', zzt: 999, frt: 0 } }); await until(() => w.last && w.last.t === 'chk' && w.last.S.dr === 7);
-    ok(!w.last.warn && w.last.S.dw === 'rad' && w.last.S.zzt === 60 && w.last.S.frt === 0 && JSON.stringify(w.last.S.dm) === '["Luftlinie","Aufzaehlen"]', 'Werte übernommen, ungültige ignoriert, Reihenfolge der Modi bleibt');
+    tx(w, { t: 'check', S: { dm: ['Luftlinie', 'Aufzaehlen'], dr: 7, dw: 'rad', azt: 999, frt: 0 } }); await until(() => w.last && w.last.t === 'chk' && w.last.S.dr === 7);
+    ok(!w.last.warn && w.last.S.dw === 'rad' && w.last.S.azt === 60 && w.last.S.zzt === undefined && w.last.S.frt === 0 && JSON.stringify(w.last.S.dm) === '["Luftlinie","Aufzaehlen"]', 'Werte übernommen, ungültige ignoriert, Reihenfolge der Modi bleibt');
     tx(w, { t: 'meta' }); await until(() => w.last && w.last.t === 'meta'); ok(w.last.cats.length > 50, 'Listen für die Listenauswahl abrufbar');
     w.close();
-    const set = { art: 'duell', dm: ['Aufzaehlen', 'Flaggenraten', 'Laenderraten', 'Zuordnen', 'Laenderumrisse', 'Luftlinie'], azt: 30, alv: 5, frt: 0, fbz: 5, fnb: 0, frz: 5, lrt: 15, lbz: 20, lpr: 0, lcd: 5, zzt: 0, uzt: 45, ubz: 10, upr: 5, ucd: 0, lzt: 90, dr: 7, cat: 'rand' };
+    const set = { art: 'duell', dw: 'folge', dm: ['Aufzaehlen', 'Flaggenraten', 'Laenderraten', 'Laenderumrisse', 'Luftlinie'], azt: 30, alv: 5, frt: 0, fbz: 5, fnb: 0, frz: 5, lrt: 15, lbz: 20, lpr: 0, lcd: 5, uzt: 45, ubz: 10, upr: 5, ucd: 0, lzt: 90, dr: 7, cat: 'rand' };
     const X = await room(2, set), R = X.R;
     ok(Object.entries(set).every(([k, v]) => JSON.stringify(X.W[1].st.S[k]) === JSON.stringify(v)), 'Alle Einstellungen beim Mitspieler synchron');
     tx(X.A, { t: 'start' }); await until(() => R().phase === 'game' && R().G && R().T, 8000);
@@ -294,10 +295,10 @@ const waitPlay = X => until(() => X.R().phase === 'reihe' && X.R().E && X.R().E.
     tx(X.A, { t: 'next' }); await until(() => R().phase === 'guess' && R().C && R().C.cur, 8000);
     const C = R().C; ok(C.T.TIP === 15000 && C.T.ANSWER === 20000 && C.T.PRIO === 0 && C.T.COOLDOWN === 5000, 'Länder raten: Hinweis 15 s, Antwort 20 s, kein Vorrang, 5 s Sperre');
     close(X.W);
-    const Y = await room(2, { art: 'einzel', dm: ['Zuordnen'], zzt: 0, cat: 'flaeche' }), RY = Y.R;
+    const Y = await room(2, { art: 'einzel', dm: ['Aufzaehlen'], azt: 0, cat: 'flaeche' }), RY = Y.R;
     ok(Y.A.st.S.cat === 'flaeche', 'Feste Liste mit genau einem Listen-Modus');
-    tx(Y.A, { t: 'start' }); await until(() => RY().phase === 'rank' && RY().K && RY().K.cur && Y.A.st.k && Y.A.st.k.cur, 8000);
-    ok(RY().K.place === 0 && RY().K.cur.dl === 0 && Y.A.st.k.cur.rem === null, 'Zuordnen ohne Zeitlimit');
+    tx(Y.A, { t: 'start' }); await until(() => RY().phase === 'game' && RY().G, 8000);
+    ok(RY().G.L.id === 'flaeche', 'Feste Liste wird gespielt (Glücksrad als Standard stört das Einzelspiel nicht)');
     close(Y.W);
     const Z = await room(2, { art: 'einzel', dm: ['Laenderumrisse'], uzt: 45, ubz: 10, upr: 5, ucd: 0 }), RZ = Z.R;
     tx(Z.A, { t: 'start' }); await until(() => RZ().phase === 'guess' && RZ().C, 8000);

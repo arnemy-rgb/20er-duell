@@ -5,14 +5,13 @@ komplette Spiellogik (Timer, Buzzer-Reihenfolge, Antworten, Leben, Wertung, Abst
 Siegbedingungen); die Browser zeigen nur an und schicken Eingaben, die der Server prüft.
 
 Im Hauptmenü wählt man **Duell** oder **Einzelspiel**, danach die Spielmodi:
-- **Duell** – mehrere Spiele hintereinander mit den gewählten Modi (nacheinander oder per Glücksrad). Spiel 1 zählt
-  1 Punkt, Spiel 2 zählt 2 Punkte, Spiel n zählt n Punkte. Das Duell endet, sobald einer uneinholbar vorn liegt.
+- **Duell** – mehrere Spiele hintereinander mit allen Modi; vor jedem Spiel wählt das Glücksrad den Modus
+  (einzelne Modi abwählbar, statt des Rads auch „Nacheinander“). Spiel 1 zählt 1 Punkt, Spiel 2 zählt 2 Punkte, Spiel n zählt n Punkte. Das Duell endet, sobald einer uneinholbar vorn liegt.
 - **Einzelspiel** – ein Modus, ein Spiel nach dessen Regeln. Reihenfolge und Luftlinie: Runden, bis einer 3 gewonnen hat.
 
-Acht Spielmodi in drei Arten:
+Sieben Spielmodi in drei Arten („Zuordnen“ ist seit v8.3.3 entfernt):
 - **Listen** – „Weißt du sie alle?“ (alle Einträge einer Liste mit fester Anzahl selbst finden), „Reihenfolge“
-  (abwechselnd die Einträge einer Top-20-Liste einsortieren, nur anklicken), „Zuordnen“ (schwierige Ranglisten:
-  Plätze aus einer vollständigen Auswahlliste besetzen).
+  (abwechselnd die Einträge einer Top-20-Liste einsortieren, nur anklicken).
 - **Luftlinie** – abwechselnd zwölf Städtepaare nach ihrer Luftlinienentfernung einsortieren, nur anklicken.
 - **Buzzer-Duelle** (Flaggen raten, Flaggen zuordnen, Länder raten, Länderumrisse): Buzzer-Runden mit Staaten der Welt.
 
@@ -42,33 +41,35 @@ Eine Datei vergibt alle Punkte des Duells; die Spielmodi melden nur den Sieger e
   `lib/wertung.js`). Andere Modi im Einzelspiel: ein Spiel, danach „Nochmal spielen“ oder „Zur Lobby“.
 
 ## Spiel erstellen: Modusauswahl und erweiterte Einstellungen
-- **Hauptmenü:** „Duell“ oder „Einzelspiel“ (dazu „Einem Spiel beitreten“). Danach das Auswahlmenü: Name, die acht
-  Modi als Karten. Im Duell sind mehrere Modi wählbar; die Karten zeigen die Reihenfolge der Auswahl (1, 2, 3 …), in
-  der sie nacheinander gespielt werden, danach wieder von vorn. Im Einzelspiel genau ein Modus.
+- **Hauptmenü:** „Duell“ oder „Einzelspiel“ (dazu „Einem Spiel beitreten“). Danach das Auswahlmenü: Name, die sieben
+  Modi als Karten. Im Duell sind beim Öffnen immer alle gewählt, einzelne lassen sich abwählen. Mit „Nacheinander“ zeigen
+  die Karten die Spielreihenfolge (1, 2, 3 …). Im Einzelspiel genau ein Modus.
 - **Erweiterte Einstellungen** sind zu, bis man auf die Schaltfläche klickt; sie zeigt nur, wie viele Werte geändert
   sind. Geöffnet erscheinen nur die Einstellungen der gewählten Modi, in vier Bereichen:
-  - **Timer:** Zeit pro Zug (Weißt du sie alle?), je Zug (Reihenfolge, Luftlinie), je Runde (Zuordnen, Flaggen
+  - **Timer:** Zeit pro Zug (Weißt du sie alle?), je Zug (Reihenfolge, Luftlinie), je Runde (Flaggen
     zuordnen), je Flagge (Flaggen raten) – jeweils auch „Aus“ = ohne Zeitlimit; Zeit je Hinweis (Länder raten) und
     Zeichendauer (Länderumrisse).
   - **Buzzer:** Antwortzeit nach dem Buzzer, Zeit zum Nachbuzzern bzw. Vorrang der anderen nach einer falschen
     Antwort, Sperre nach einer falschen Antwort (je Buzzer-Modus).
   - **Darstellung & Eingabe:** Texteingabe oder Karte (Weißt du sie alle?, Länder raten), Kartenansicht (je Modus,
     Globus, Weltkarte) – nur wenn eine Karte vorkommt.
-  - **Weitere Einstellungen:** Spiele im Duell, Reihenfolge der Modi (nacheinander/Glücksrad, ab zwei Modi),
-    Liste bzw. Listenauswahl und Schwierigkeit, Leben, Listenlänge (Top 10/15/20), Plätze, Siegpunkte Flaggen raten,
+  - **Weitere Einstellungen:** Spiele im Duell, Auswahl des nächsten Modus (Glücksrad/Nacheinander, ab zwei Modi),
+    Liste bzw. Listenauswahl und Schwierigkeit, Leben, Listenlänge (Top 10/15/20), Siegpunkte Flaggen raten,
     Kontinente/Schwierigkeit/Flaggen/Runden für Flaggen zuordnen.
-- Der Entwurf (Spielart, Modi, geänderte Werte) bleibt auf dem Gerät gespeichert; beim erneuten Öffnen ist alles
-  wieder da, „Auf Standard zurücksetzen“ setzt die Werte zurück. Der Server prüft schon vor dem Erstellen
+- Der Entwurf (geänderte Werte, Modus im Einzelspiel) bleibt auf dem Gerät gespeichert; beim erneuten Öffnen ist er
+  wieder da (im Duell sind die Modi dann wieder alle gewählt), „Auf Standard zurücksetzen“ setzt die Werte zurück. Der Server prüft schon vor dem Erstellen
   (Nachricht `check`), ob alle gewählten Modi spielbar sind, und übernimmt beim Erstellen alle Werte (`create` mit
   `S`). Gültige Werte und Standards stehen in einer Datei für Server und Browser: `public/settings.js`.
 - **Lobby:** dieselbe Auswahl; der Gastgeber ändert, alle anderen sehen dieselben Werte schreibgeschützt und eine
   Zusammenfassung der geänderten Einstellungen. Wechsel Duell ↔ Einzelspiel behält die Duell-Auswahl.
 
 ## Ablauf eines Duells
-- **Nacheinander:** Spiel 1 = erster gewählter Modus, Spiel 2 = zweiter usw. **Glücksrad:** Vor jedem Spiel lost der
-  Server gleichverteilt einen der gewählten Modi; das Rad läuft bei allen synchron dorthin aus. Jeder hat ein Veto
-  (12 Sekunden); mehr als die Hälfte aller Spieler dagegen (2 → 2, 3 → 2, 4 → 3, 5 → 3, 6 → 4) → genau ein zweites
-  Drehen, das Ergebnis ist verbindlich.
+- **Glücksrad (Standard):** Vor jedem Spiel lost der Server gleichverteilt einen der gewählten Modi; das Rad läuft bei
+  allen synchron dorthin aus. Jeder verbundene Spieler hat eine Stimme („Spielen“/„Veto“, 12 Sekunden; wer nicht
+  abstimmt, ist einverstanden). Ist mehr als die Hälfte der verbundenen Spieler dagegen (2 → 2, 3 → 2, 4 → 3, 5 → 3,
+  6 → 4, 7 → 4, 8 → 5) → genau ein zweites Drehen ohne den abgelehnten Modus, das Ergebnis gilt. Die Abstimmung endet,
+  sobald das Ergebnis feststeht. Mit nur einem Modus gibt es kein Rad. **Nacheinander:** Spiel 1 = erster gewählter
+  Modus, Spiel 2 = zweiter usw.
 - **Modus-Kachel:** fährt herein und zeigt 5 Sekunden Modus, Spielart, „Spiel n von N“, den Punktwert und wer in
   Reihenfolge/Luftlinie beginnt; dann 25 Sekunden die Regeln mit festem, erfundenem Beispiel. Kommt ein Modus im
   selben Duell wieder, nur die kurze Kachel (5 Sekunden). Alle drücken „Überspringen“ → sofort los. Die Regeltexte
@@ -406,24 +407,6 @@ Beide Modi sind dasselbe Einordnungsspiel, nur die Aufgaben unterscheiden sich.
   der Auflösung nach dem Spiel. Details zu Städten und Entfernungen: siehe „Luftlinie: Aufgaben, Städte und
   Entfernungen“ weiter unten.
 
-## Zuordnen (Ranglisten mit vollständiger Auswahlliste, `lib/zuordnen.js`)
-Für umfangreiche und schwierige Ranglisten: Man muss nichts aus dem Kopf eintippen, sondern erkennt und ordnet zu.
-- Gespielt werden die ersten 10, 20 oder 30 Plätze einer Rangliste (Gleichstand an der Grenze fällt gemeinsam heraus).
-- Alle sehen dieselbe Frage (die Liste mit Sortierdefinition) und dieselbe **Auswahlliste** mit allen Einträgen des
-  Spielumfangs – alphabetisch, ohne Dubletten, ab 13 Einträgen mit Filterfeld, ab 31 nach Anfangsbuchstaben gruppiert.
-- Je Runde werden 5 Plätze abgefragt, gemischt über die ganze Liste (z. B. Platz 3, 8, 12, 17, 20). Platz antippen,
-  Eintrag wählen (am Desktop auch ziehen). Ein Eintrag liegt höchstens auf einem Platz; wählt man ihn erneut, wandert er.
-- Nach jeder Runde werden die abgefragten Plätze aufgelöst. Diese Einträge stehen ab dann mit ihrem Platz in der
-  Auswahlliste und sind nicht mehr wählbar – so wird die Liste von Runde zu Runde enger.
-- „Fertig“ erst mit allen Plätzen belegt; Runde vorbei, wenn alle fertig sind, spätestens nach 60 Sekunden (einstellbar,
-  auch ohne Zeitlimit).
-- Je richtigem Platz +1. Meiste Punkte gewinnen, bei Gleichstand die kürzere Gesamtzeit, sonst Unentschieden.
-- Sonderregel Gleichstand: Einträge mit demselben Platz werden in derselben Runde abgefragt („Platz 4–8“) und zählen
-  in beliebiger Reihenfolge. Bei den neuen Listen teilen sich Werte unter 1 % Abstand den Platz (z. B. fünf Flughäfen
-  2025). Listen mit Gleichstandsgruppen über 5 Einträgen (Meiste Nachbarstaaten) sind für „Zuordnen“ gesperrt.
-- 24 Ranglisten sind spielbar, u. a. Meistbesuchte Länder, Bevölkerung, Größte Städte der EU, Ballungsräume,
-  Flughäfen, BIP, Militärausgaben, CO₂, Lebenserwartung, HDI, Goldreserven, Erdöl, Erdgas, UNESCO, Achttausender.
-
 ### Luftlinie: Aufgaben, Städte und Entfernungen
 - Geprüft wird sofort mit den echten, ungerundeten Entfernungen.
 - **Fairness:** je Aufgabe liegen alle 13 Entfernungen mindestens 250 km bzw. 7 % auseinander (keine Entscheidungen
@@ -670,9 +653,9 @@ sich widersprechen oder ein Name nicht eindeutig zuzuordnen ist.
 - `server.js` – HTTP + WebSocket, Räume, Lobby, Abstimmung, Glücksrad, Modus-Kachel, Ablauf zwischen den Runden,
   „Weißt du sie alle?“, Wiederverbinden (Token). Jeder Spieler bekommt seinen eigenen Zustand
   `{t:'st', ph, S, P, g, f, c, k, e, …}`: `P` = Spielstand (`lib/wertung.js`), `g` = Listen-Spiel (mit `wrong` = Feed der
-  falschen Antworten und `ev` = letztes Ereignis), `f` = Flaggen, `c` = Länder raten/Umrisse, `k` = Zuordnen,
+  falschen Antworten und `ev` = letztes Ereignis), `f` = Flaggen, `c` = Länder raten/Umrisse,
   `e` = Reihenfolge/Luftlinie, `N` = Zwischenstand („Weiter“), `lg` = letztes Spiel. Phasen: `lobby`, `vote`, `rules`,
-  `wheel`, `draw`/`game`, `flag`, `guess`, `rank`, `reihe`, `result`, `ende`. Kein Spielverlauf.
+  `wheel`, `draw`/`game`, `flag`, `guess`, `reihe`, `result`, `ende`. Kein Spielverlauf.
 - `lib/wertung.js` – Spielverwaltung und Punktesystem: `create(ids, {start})` → `{typ, order, pts, turn, round, cur,
   last, over, win}`; `active()` (wer ist dran), `nextOf()` (wer bekommt den Punkt bei einem Fehler), `open()`/`close()`
   (Runde eröffnen/abschließen, je Runde höchstens ein Punkt, nach dem Ende nichts mehr), `cancel()`, `rematch()`.
@@ -681,9 +664,7 @@ sich widersprechen oder ein Name nicht eindeutig zuzuordnen ist.
 - `lib/reihenfolge.js` (Aufgaben aus Ranglisten), `lib/luftlinie.js` (Aufgaben aus Städtepaaren).
 - `lib/flaggame.js` – beide Flaggen-Modi: Zustand `r.F = {kind, pts, last, cur, …}`, Nachrichten `buzz`, `fans`
   (Antwort), `assign` ({slot, key}, jeder Staat der Karte), `skip`, `ready`; Flaggenbilder unter `/flag/<kennung>`.
-- `lib/zuordnen.js` – Zuordnen: Zustand `r.K = {opts, plan, solved, pts, time, cur:{slots, asg, done, …}}`,
-  Nachrichten `kput` ({slot, item} – item = Index in der Auswahlliste), `kdone`, `ready`.
-- `lib/geo.js` – Städte laden, Entfernung (WGS84, Karney), Cache. `lib/duel.js` – Glücksrad und Veto-Schwelle.
+- `lib/geo.js` – Städte laden, Entfernung (WGS84, Karney), Cache. `lib/duel.js` – Glücksrad (zweites Drehen ohne den abgelehnten Modus) und Veto-Regel.
 - `lib/countryguess.js` – Länder raten: Zustand `r.C = {pts, last, cur:{key, tips, tip, ph:'tip'|'answer'|'prio'|'reveal', …}}`,
   Nachrichten `buzz`, `lans` ({text}), `lpick` ({key}), `ready`; `lib/countries.js` (Länderdefinition,
   Einordnung von Eingaben: Staat, mehrdeutig, nicht im Spiel, anderes), `lib/ctips.js` (Tippauswahl).
@@ -704,7 +685,7 @@ sich widersprechen oder ein Name nicht eindeutig zuzuordnen ist.
     python3 test/screens.py    # optional: echter Browser (Chrome + Python-Playwright), 3 Geräte, Screenshots
     python3 test/screens_umriss.py  # Länderumrisse im Browser: leere Fläche, Zeichnen, Pause, Fortsetzen, Auflösung
     python3 test/screens_duel.py    # Auswahlmenü und erweiterte Einstellungen (Handy, Desktop), Duell mit Glücksrad: Veto, Kachel, Punktwerte, Gewinnerbildschirm
-    python3 test/screens_rank.py    # Regelbeispiele, Zuordnen, Luftlinie im Duell (abwechselnd, ohne Entfernungen, Verlängerung), „Weißt du sie alle?“
+    python3 test/screens_rank.py    # Regelbeispiele, Luftlinie im Duell (abwechselnd, ohne Entfernungen, Verlängerung), „Weißt du sie alle?“
     npm run test:browser            # alle vier Browser-Tests
 
 Einzeln: `test/v83.test.js` (Duell-Wertung: Punktwerte, vorzeitiges Ende, Zusatzspiele bei Gleichstand, 1.300 Zufallsduelle
@@ -717,8 +698,8 @@ synchron, nur relevante Einstellungen sichtbar), `test/v81.test.js` (Städtedate
 Fairness der Aufgaben, Gleichstände, Ablauf über WebSocket, vollständige Auswahllisten, Ranglisten-Definitionen,
 Umbenennung, feste Regelbeispiele ohne Spieldaten), `test/data.test.js`, `test/v80.test.js` (kein Spielverlauf, Feed der falschen Antworten auch bei mehreren
 Fehlern, Zeitablauf und Dubletten, genau 60 Länder mit „Hinweis 1, 2 …“, vollständige Auswahllisten ohne Dubletten,
-Spielpult in jeder Ansicht, unveränderte Wertung), `test/v73.test.js` („Weißt du sie alle?“ mit Ø-Zeit-Wertung, Zuordnen,
-zuordnen, keine Tipps/Joker), 
+Spielpult in jeder Ansicht, unveränderte Wertung), `test/v73.test.js` („Weißt du sie alle?“ mit Ø-Zeit-Wertung,
+keine Tipps/Joker),
 `test/match.test.js`, `test/sim.test.js`, `test/fixed.test.js`, `test/modes.test.js`, `test/flags.test.js`
 (Buzzer, Zeiten, Wertung, Siegbedingungen, Buzzer erst nach vollständiger Zuordnung, Inselstaaten nur bei
 „Schwer“, gleichzeitige Buzzer/Zuordnungen, Wiederverbinden;
@@ -729,7 +710,7 @@ Globus, Sieg bei 3, Zufallsspiele, gleichzeitiges Buzzern über WebSocket; `D20_
 Vorrecht, Zeitüberschreitung, letzte Chance, automatische nächste Runde, Sieg bei 3, keine Lösung vorab, WebSocket,
 Neuverbinden), `test/duel.test.js` (Glücksrad: Veto-Schwellen 2–8 Spieler, Gleichverteilung, Veto mit genau einem
 zweiten Drehen, Regeln-Bildschirm mit Auto-Start und Sofortstart, ganze Duelle mit steigenden Punktwerten und 2–5
-Spielern bis zum rechnerischen Sieg, Gleichstand ohne Punkt, Duell mit einem Modus, Einzelspiel, Verbindungsabbruch), `test/select.test.js` (Kategorie- und Modusauswahl in allen acht
+Spielern bis zum rechnerischen Sieg, Gleichstand ohne Punkt, Duell mit einem Modus, Einzelspiel, Verbindungsabbruch), `test/select.test.js` (Kategorie- und Modusauswahl in allen
 Modi mit dem echten Client-Code: an-/abwählen, erneut wählen, Anzeige nach erneutem Öffnen, Synchronisierung,
 Abstimmung ändern/zurücknehmen, entfernte Modi), `test/ctips.test.js` (Abwechslung der Länder-Tipps), `test/skip.test.js` (Überspringen in allen Buzzer-Modi und auf
 der Modus-Kachel, neue Zeiten gemessen, genau ein Zeitbalken über der Spielfläche, Kachel mit Umdrehen – mit zwei

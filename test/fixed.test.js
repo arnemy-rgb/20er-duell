@@ -28,7 +28,7 @@ async function toLobby(A) { tx(A, { t: 'tolobby' }); await until(() => A.st.ph =
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
   const A = await client(), B = await client();
-  tx(A, { t: 'create', name: 'A', av: 0 }); await until(() => A.st);
+  tx(A, { t: 'create', name: 'A', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => A.st);
   tx(B, { t: 'join', code: A.st.code, name: 'B', av: 1 }); await until(() => B.st && A.st.pl.length === 2);
   const fixed = DATA.lists.filter(l => l.fixed), open = DATA.lists.filter(l => !l.fixed);
   console.log(`${fixed.length} begrenzte Listen, ${open.length} offene Listen`);

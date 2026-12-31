@@ -28,7 +28,7 @@ async function fresh(A, set) {
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
   const out = [], A = await mkcl(), B = await mkcl();
-  tx(A, { t: 'create', name: 'Arne', av: 0 }); await until(() => A.st);
+  tx(A, { t: 'create', name: 'Arne', av: 0, S: { dm: ['Aufzaehlen'] } }); await until(() => A.st);
   tx(B, { t: 'join', code: A.st.code, name: 'Ben', av: 1 }); await until(() => B.st);
   out.push(['Lobby Host', A.st], ['Lobby Gast', B.st]);
   tx(A, { t: 'set', k: 'cat', v: 'bevoelkerung' }); await sl(80); out.push(['Lobby feste Liste', A.st]);
@@ -169,26 +169,6 @@ async function fresh(A, set) {
   tx(B, { t: 'buzz' }); await until(() => B.st.c.cur.ph === 'answer'); tx(B, { t: 'lans', text: require('../server.js').COUNTRIES.NAME[RC().cur.key] });
   await until(() => A.st.ph === 'result'); out.push(['Länderumrisse Ergebnis', A.st]);
 
-  // Zuordnen (Rangliste mit vollständiger Auswahlliste)
-  tx(A, { t: 'tolobby' }); await until(() => A.st.ph === 'lobby');
-  tx(A, { t: 'set', k: 'mode', v: 'Zuordnen' }); tx(A, { t: 'set', k: 'cat', v: 'flughaefen_pax' }); tx(A, { t: 'set', k: 'zn', v: 20 });
-  await until(() => A.st.S.mode === 'Zuordnen' && A.st.S.cat === 'flughaefen_pax'); out.push(['Lobby Zuordnen', A.st]);
-  tx(A, { t: 'start' }); await until(() => A.st.ph === 'rank' && A.st.k && A.st.k.cur, 8000);
-  out.push(['Zuordnen Runde', A.st]);
-  tx(A, { t: 'kput', slot: 0, item: 2 }); tx(A, { t: 'kput', slot: 3, item: 0 }); await until(() => A.st.k.cur.mine[3] === 0); out.push(['Zuordnen teilweise', A.st], ['Zuordnen Gast', B.st]);
-  for (let k = 0; k < 6 && A.st.ph !== 'result'; k++) {
-    await until(() => A.st.ph === 'result' || (A.st.k.cur && A.st.k.cur.ph === 'place'), 8000); if (A.st.ph === 'result') break;
-    const RK2 = rooms.get(A.st.code).K, free = RK2.opts.map((_, j) => j).filter(j => RK2.solved[j] == null);
-    for (const w of [A, B]) A.st.k.cur.slots.forEach((_, i) => tx(w, { t: 'kput', slot: i, item: free[i] }));
-    await until(() => A.st.k.cur.mine.every(x => x != null) && B.st.k.cur.mine.every(x => x != null));
-    if (k === 0) out.push(['Zuordnen voll', A.st]);
-    tx(A, { t: 'kdone' }); await until(() => B.st.k.cur.done.length === 1); if (k === 0) out.push(['Zuordnen einer fertig', B.st]);
-    tx(B, { t: 'kdone' }); await until(() => A.st.k.cur.ph === 'reveal'); if (k <= 1) out.push(['Zuordnen Auflösung ' + (k + 1), A.st]);
-    tx(A, { t: 'ready' }); tx(B, { t: 'ready' });
-    if (k === 0) { await until(() => A.st.k.cur.n === 2 && A.st.k.cur.ph === 'place'); out.push(['Zuordnen Runde 2 (vergebene Einträge)', A.st]); }
-  }
-  await until(() => A.st.ph === 'result', 8000); out.push(['Zuordnen Ergebnis', A.st]);
-
   // Luftlinie
   tx(A, { t: 'tolobby' }); await until(() => A.st.ph === 'lobby');
   tx(A, { t: 'set', k: 'mode', v: 'Luftlinie' }); await until(() => A.st.S.mode === 'Luftlinie'); out.push(['Lobby Luftlinie', A.st]);
@@ -227,8 +207,8 @@ async function fresh(A, set) {
   { process.env.D20_META_SCALE = '1'; } // (wirkt erst nach Neustart; Regeln werden hier nur gerendert)
   tx(A, { t: 'start' }); await until(() => A.st.ph === 'rules' || A.st.ph === 'flag');
   if (A.st.ph === 'rules') out.push(['Einzelspiel Regeln', A.st]);
-  for (const m of ['Aufzaehlen', 'Reihenfolge', 'Zuordnen', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse']) {
-    const w = JSON.parse(JSON.stringify(A.st)); w.ph = 'rules'; const rot = m === 'Reihenfolge' || m === 'Luftlinie'; w.P = w.P || { typ: 'duell', games: 5, order: [0, 1], pts: { 0: 0, 1: 1 }, rk: [], next: { no: 2, w: 2 } }; w.R = { id: 'r' + m, intro: 5000, no: 2, w: 2, games: 5, art: m === 'Aufzaehlen' ? 'einzel' : 'duell', rad: m === 'Luftlinie', short: m === 'Zuordnen', mode: m, list: m === 'Aufzaehlen' || m === 'Zuordnen' ? { n: 'Testliste', lbl: 'Top 20', d: 1, type: 'rank' } : null, rot, first: rot ? 1 : null, rem: 20000, tot: 30000, ready: [0] }; out.push(['Regeln ' + m, w]);
+  for (const m of ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse']) {
+    const w = JSON.parse(JSON.stringify(A.st)); w.ph = 'rules'; const rot = m === 'Reihenfolge' || m === 'Luftlinie'; w.P = w.P || { typ: 'duell', games: 5, order: [0, 1], pts: { 0: 0, 1: 1 }, rk: [], next: { no: 2, w: 2 } }; w.R = { id: 'r' + m, intro: 5000, no: 2, w: 2, games: 5, art: m === 'Aufzaehlen' ? 'einzel' : 'duell', rad: m === 'Luftlinie', short: m === 'Laenderraten', mode: m, list: m === 'Aufzaehlen' || m === 'Zuordnen' ? { n: 'Testliste', lbl: 'Top 20', d: 1, type: 'rank' } : null, rot, first: rot ? 1 : null, rem: 20000, tot: 30000, ready: [0] }; out.push(['Regeln ' + m, w]);
   }
   tx(A, { t: 'tolobby' }); await until(() => A.st.ph === 'lobby');
   // Einzelspiel Luftlinie (bis 3 Rundensiege) und Lobby mit Einstellungen
@@ -299,9 +279,9 @@ async function fresh(A, set) {
     catch (e) { bad++; console.log('FAIL ' + n + ': ' + e.message); }
   }
   // Auswahlmenü: Duell mit mehreren Modi und offenen Einstellungen, Einzelspiel mit einem Modus
-  for (const [name, dr, adv] of [['Auswahlmenü Duell, drei Modi', { art: 'duell', dm: { duell: ['Flaggenraten', 'Reihenfolge', 'Laenderraten'], einzel: [] }, S: { frt: 20 } }, false],
-    ['Auswahlmenü Duell, Einstellungen offen', { art: 'duell', dm: { duell: ['Aufzaehlen', 'Flaggenzuordnen', 'Luftlinie', 'Laenderumrisse'], einzel: [] }, S: { ans: 'map', fzt: 0 } }, true],
-    ['Auswahlmenü Einzelspiel', { art: 'einzel', dm: { duell: [], einzel: ['Zuordnen'] }, S: {} }, true]]) {
+  for (const [name, dr, adv] of [['Auswahlmenü Duell, drei Modi', { art: 'duell', dm: { duell: ['Flaggenraten', 'Reihenfolge', 'Laenderraten'], einzel: [] }, S: { frt: 20, dw: 'folge' } }, false],
+    ['Auswahlmenü Duell, Einstellungen offen', { art: 'duell', dm: { duell: ['Aufzaehlen', 'Flaggenzuordnen', 'Luftlinie', 'Laenderumrisse'], einzel: [] }, S: { ans: 'map', fzt: 0, dw: 'folge' } }, true],
+    ['Auswahlmenü Einzelspiel', { art: 'einzel', dm: { duell: [], einzel: ['Reihenfolge'] }, S: {} }, true]]) {
     try { ctx.__on({ t: 'left' }); ctx.__dr(dr); ctx.__go('setup'); ctx.__adv(adv); el.innerHTML = ctx.__setup(); const h = el.innerHTML;
       const f = /undefined|NaN|\[object/.test(h) || (adv !== /class="advp"/.test(h)) || (dr.art === 'duell' && !/class="mcn"[^>]*>3</.test(h));
       if (f) bad++; console.log((f ? 'FAIL ' : 'OK   ') + name.padEnd(26) + h.length + ' Zeichen'); if (process.env.UI_DUMP && name.includes(process.env.UI_DUMP)) console.log(h); }

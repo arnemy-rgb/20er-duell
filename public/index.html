@@ -278,22 +278,7 @@ body.dragging .ins{height:28px}
 .srw img{width:60px;aspect-ratio:4/3;object-fit:contain;border-radius:3px}
 .srw .cd{width:10px;height:10px;border-radius:3px;background:var(--fc)}
 .srw .nm{font-weight:700}.srw .yp{font-size:.82rem;color:var(--mute)}
-/* Auswahlliste: alle möglichen Antworten, alphabetisch, filterbar */
-.optbox{display:flex;flex-direction:column;gap:10px}
-.optbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.opth{font-weight:700;flex:1;min-width:180px}.opth small{display:block;font-weight:400;color:var(--mute);font-size:.8rem}
-.optq{max-width:260px;min-height:42px;padding:8px 12px}
-.optlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px;max-height:340px;overflow:auto;padding:2px 4px 2px 2px;scrollbar-color:var(--s4) transparent;align-content:start}
-.optl{grid-column:1/-1;font-size:.7rem;font-weight:800;letter-spacing:.12em;color:var(--faint);padding:6px 4px 0}
-.opt{appearance:none;display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;min-height:40px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer;transition:background .12s,border-color .12s}
-.opt:hover:not(:disabled){background:var(--s3);border-color:var(--line3)}
-.opt .on-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.opt .ob{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--fc,rgba(255,255,255,.12));color:#0B0D11}
-.opt.used{color:var(--mute);background:rgba(255,255,255,.025)}
-.opt.on{border-color:var(--fc,var(--amber));background:color-mix(in srgb,var(--fc,var(--amber)) 14%,var(--s2));color:var(--ink)}
-.opt[hidden],.optl[hidden]{display:none}
 .optc{margin:0}
-.optempty{grid-column:1/-1;color:var(--mute);padding:10px 4px;font-size:.9rem}
 /* ---------- Länder raten ---------- */
 .gtip{padding:18px 20px;border-radius:14px;background:linear-gradient(135deg,#1E2532,#171B23);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 3px 0 0 var(--amber)}
 .gtip.paused{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 3px 0 0 var(--cobalt)}
@@ -323,18 +308,6 @@ body.dragging .ins{height:28px}
 .globe-msg{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 12px;border-radius:10px;font-size:.86rem;font-weight:650;pointer-events:none;background:rgba(14,17,24,.6);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-/* ---------- Reihenfolge – vorgegeben zuordnen ---------- */
-.kgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.kgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.kgrid.rev{grid-template-columns:minmax(0,1fr)}}
-.kslots{display:grid;gap:8px}.kend{font-size:.72rem;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
-.kslot{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;background:var(--s2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.05);cursor:pointer;transition:box-shadow .15s,background .15s}
-.kslot:hover{background:var(--s3)}
-.kslot.target{box-shadow:inset 0 0 0 2px var(--cobalt);background:rgba(112,150,240,.1)}
-.kslot.full .knm{color:var(--ink)}.kslot.rev{cursor:default}.kslot.rev:hover{background:var(--s2)}
-.kslot.ok{background:rgba(61,203,138,.12);box-shadow:inset 0 0 0 1.5px rgba(61,203,138,.55)}.kslot.bad{background:rgba(238,93,87,.1);box-shadow:inset 0 0 0 1.5px rgba(238,93,87,.5)}
-.kno{font-weight:800;font-size:1.3rem;text-align:center;color:var(--amber);font-stretch:70%;font-variant-numeric:tabular-nums}
-.knm{font-weight:650;overflow:hidden;text-overflow:ellipsis}.knm.free{color:var(--faint);font-weight:400}.knm small{display:block;font-weight:400;color:var(--mute);font-size:.8rem}
-.kme{font-weight:700;font-size:.88rem;white-space:nowrap}.kslot.ok .kme{color:var(--ok2)}.kslot.bad .kme{color:var(--bad2)}
 .kx{appearance:none;border:0;background:rgba(255,255,255,.08);color:var(--ink);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:1.05rem}
 .kx:hover{background:rgba(255,255,255,.16)}
 .kcards{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
@@ -449,8 +422,6 @@ td.n{font-weight:800;font-variant-numeric:tabular-nums;font-stretch:80%;font-siz
  .buzzer{width:72px;height:72px;font-size:.95rem}
  .clock{font-size:2rem}
  .flagimg{max-height:190px}.flagbox{min-height:150px;padding:12px}.fcard{width:100px}
- .optlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));max-height:min(46vh,380px)}
- .optq{max-width:none}
  .mc-face{padding:20px;border-radius:22px;min-height:min(520px,72vh)}.mc-rules li{font-size:.98rem;padding:9px 12px 9px 42px}
  .intro{min-height:calc(100dvh - 120px)}
 }
@@ -471,14 +442,6 @@ td.n{font-weight:800;font-variant-numeric:tabular-nums;font-stretch:80%;font-siz
 @media(min-width:760px){.mc-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.mc-body .ex{margin-top:18px}}
 .rmode{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.rmode:first-of-type{border-top:0}
 @media(min-width:760px){.rmode .rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}.rmode .ex{margin-top:6px}}
-/* Zuordnen */
-.zq{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:2px 0 10px}.zq b{font-size:1.05rem}
-.kslot .kno{min-width:2.4rem;font-size:1.15rem}
-.opt.solved{opacity:.55;cursor:default;background:rgba(255,255,255,.02)}.opt .ob.done{background:rgba(61,203,138,.2);color:var(--ok2)}
-.opt .ob:not(.done){background:rgba(243,178,60,.85)}
-.zrank{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
-.zrank .rw{display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--s2)}
-.zrank .no{font-weight:800;color:var(--amber);text-align:center;font-variant-numeric:tabular-nums}.zrank .val{color:var(--mute);font-size:.86rem;white-space:nowrap}
 /* Luftlinie */
 .lgrid{display:grid;gap:16px}
 @media(min-width:900px){.lgrid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}}
@@ -592,7 +555,7 @@ body.dragging .egap{min-height:40px;border-color:rgba(243,178,60,.55)}
 </style></head><body><div class="bgx stage"></div><div class="net glass" id="net">Verbindung getrennt – verbinde neu</div><div id="app"></div><script src="/settings.js"></script><script>
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const AV=['🦊','🐙','🦉','🐯','🐸','🦄','🐧','🚀'],DIFF=['Leicht','Mittel','Schwer'],ROT=['Reihenfolge','Luftlinie'],MAXD=['Leicht','bis Mittel','bis Schwer'],av=p=>AV[p.av],ML=m=>({Aufzaehlen:'Weißt du sie alle?',Reihenfolge:'Reihenfolge',Zuordnen:'Zuordnen',Luftlinie:'Luftlinie',Flaggenraten:'Flaggen raten',Flaggenzuordnen:'Flaggen zuordnen',Laenderraten:'Länder raten',Laenderumrisse:'Länderumrisse'})[m]||m;
+const AV=['🦊','🐙','🦉','🐯','🐸','🦄','🐧','🚀'],DIFF=['Leicht','Mittel','Schwer'],ROT=['Reihenfolge','Luftlinie'],MAXD=['Leicht','bis Mittel','bis Schwer'],av=p=>AV[p.av],ML=m=>({Aufzaehlen:'Weißt du sie alle?',Reihenfolge:'Reihenfolge',Luftlinie:'Luftlinie',Flaggenraten:'Flaggen raten',Flaggenzuordnen:'Flaggen zuordnen',Laenderraten:'Länder raten',Laenderumrisse:'Länderumrisse'})[m]||m;
 const CONT={AF:'Afrika',EU:'Europa',AS:'Asien',NA:'Nord- und Mittelamerika',SA:'Südamerika',OC:'Ozeanien'},FPER=[3,5,8,10],FROUNDS=[3,5,10,15,20],FTIMERS=[0,60,90,120,180];
 const FCOL=['#2FD6C3','#9B7BFF','#FFC857','#FF6B6B','#4DA3FF','#FF8FD8','#8BE36B','#FF9F43','#C9D2E3','#00B8A9'],fmtS=x=>x%60?x+' s':(x/60)+' min';
 let PR=Object.assign({snd:true,vol:.5,anim:'on',name:'',av:0},LS.get('d20p',{}));
@@ -611,10 +574,9 @@ const meta=id=>V&&V.cats.find(c=>c.id==id);
 const dTag=d=>`<span class="tag d${d}">${DIFF[d]}</span>`;
 const verTag=v=>v=='geprüft'?'<span class="tag ok">✓ geprüft</span>':v=='teilweise'?'<span class="tag part">teilweise geprüft</span>':v?`<span class="tag">${esc(v)}</span>`:'';
 // Umfang einer Liste – spiegelt die Server-Regel: begrenzte Listen immer komplett, offene nach Rundengröße
-const scope=(c,n,S)=>{if(S&&S.mode=='Zuordnen'&&c.type=='rank'){const k=Math.min(S.zn||20,c.count);return(k>=c.count?'alle '+k+' Plätze':'Top '+k)+' · '+Math.ceil(k/5)+' Runden à 5 Plätze'}
- if(S&&S.mode=='Reihenfolge'&&c.type=='rank')return'Top '+(S.ordn||20)+': Referenz plus '+((S.ordn||20)-1)+' Einträge einordnen';
+const scope=(c,n,S)=>{if(S&&S.mode=='Reihenfolge'&&c.type=='rank')return'Top '+(S.ordn||20)+': Referenz plus '+((S.ordn||20)-1)+' Einträge einordnen';
  if(c.top)return'Top '+c.top+', alle Plätze';return c.fixed?(c.type=='rank'?'Top '+c.count+', alle Plätze':'alle '+c.count+' Einträge'):(!n||n>=c.count?'alle '+c.count+' Einträge':n+' von '+c.count+' nennen')};
-const why=(c,S)=>{const zu=S.mode=='Zuordnen';if(S.mode=='Reihenfolge')return c.type!='rank'?'keine Rangliste':(c.rmax||0)<(S.ordn||20)?'keine faire Top '+(S.ordn||20):'';if(S.mode=='Aufzaehlen'&&!c.alle)return'zu groß';if(zu&&c.type!='rank')return'keine Rangliste';if(zu&&!c.zok)return'zu wenige Plätze';if(S.ans=='map'&&!c.map&&!zu)return'nur Texteingabe';return''};
+const why=(c,S)=>{if(S.mode=='Reihenfolge')return c.type!='rank'?'keine Rangliste':(c.rmax||0)<(S.ordn||20)?'keine faire Top '+(S.ordn||20):'';if(S.mode=='Aufzaehlen'&&!c.alle)return'zu groß';if(S.ans=='map'&&!c.map)return'nur Texteingabe';return''};
 const kind=c=>c.fixed?(c.type=='rank'?'Rangliste':'feste Liste'):'offene Liste';
 function connect(){ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host);
  ws.onopen=()=>{net=true;$('#net').classList.remove('show');const s=LS.get('d20sess',null);if(s)ws.send(JSON.stringify({t:'rejoin',code:s.code,token:s.token}));q.splice(0).forEach(o=>ws.send(JSON.stringify(o)))};
@@ -627,11 +589,11 @@ function on(m){
  else if(m.t=='err'){ERR=m.m;if(m.gone){LS.set('d20sess',null);V=null;scr='menu'}render()}
  else if(m.t=='olc')olChunk(m);
  else if(m.t=='left'){V=null;LS.set('d20sess',null);scr='menu';render()}
- else if(m.t=='st'){prevV=V;V=m;if(m.g&&m.g.T&&m.g.T.rem!=null)m.dl=Date.now()+m.g.T.rem;if(m.V)m.vdl=Date.now()+m.V.rem;if(m.f&&m.f.cur&&m.f.cur.rem!=null)m.fdl=Date.now()+m.f.cur.rem;if(m.k&&m.k.cur&&m.k.cur.rem!=null)m.kdl=Date.now()+m.k.cur.rem;if(m.e&&m.e.rem!=null)m.edl=Date.now()+m.e.rem;if(m.N)m.ndl=Date.now()+m.N.rem;
+ else if(m.t=='st'){prevV=V;V=m;if(m.g&&m.g.T&&m.g.T.rem!=null)m.dl=Date.now()+m.g.T.rem;if(m.V)m.vdl=Date.now()+m.V.rem;if(m.f&&m.f.cur&&m.f.cur.rem!=null)m.fdl=Date.now()+m.f.cur.rem;if(m.e&&m.e.rem!=null)m.edl=Date.now()+m.e.rem;if(m.N)m.ndl=Date.now()+m.N.rem;
   const nw=Date.now();if(m.W){m.wr=nw;if(m.W.rem!=null)m.wdl=nw+m.W.rem}if(m.R)m.rdl=nw+m.R.rem;
   if(m.c&&m.c.cur){const c=m.c.cur;m.gdl=Date.now()+c.rem;m.tdl=Date.now()+c.tipRem;m.gcd=Date.now()+c.myCd;if(c.myCd>0)setTimeout(()=>{if(V===m)render()},c.myCd+30)}
   olState(m);scr='room';ERR='';fx();
-  if(m.ph=='result'||m.ph=='ende'){if(m.g&&m.g.res&&lastRes!=m.g.id)rec();else if(m.f&&m.f.res&&lastRes!=m.f.id)recF();else if(m.c&&m.c.res&&lastRes!=m.c.id)recG();else if(m.k&&m.k.res&&lastRes!=m.k.id)recKL(m.k,'Zuordnen',m.k.list.n)}
+  if(m.ph=='result'||m.ph=='ende'){if(m.g&&m.g.res&&lastRes!=m.g.id)rec();else if(m.f&&m.f.res&&lastRes!=m.f.id)recF();else if(m.c&&m.c.res&&lastRes!=m.c.id)recG();}
   if(m.ph=='ende'&&m.P&&lastMatch!=m.P.id)recMatch();render();after()}
  else if(m.t=='chk')onChk(m);
  else if(m.t=='meta'){CATS=m.cats;if(scr=='setup')render()}}
@@ -639,7 +601,7 @@ function on(m){
 function fx(){FX={};
  if(V.ph=='ende'){if(!prevV||prevV.ph!='ende'){const w=V.P&&V.P.win==V.me;w?SFX.win():SFX.lose();if(w)FX.flash='ok'}return}
  if(V.e&&V.ph=='reihe')return fxE();
- if(V.f&&(V.ph=='flag'||V.ph=='result'))return fxF();if(V.c&&(V.ph=='guess'||V.ph=='result'))return fxG();if(V.k&&(V.ph=='rank'||V.ph=='result'))return fxK();
+ if(V.f&&(V.ph=='flag'||V.ph=='result'))return fxF();if(V.c&&(V.ph=='guess'||V.ph=='result'))return fxG();
  if(V.ph=='vote'&&V.V&&V.V.res&&!(prevV&&prevV.V&&prevV.V.res)){SFX.chime();return}
  const a=prevV&&prevV.g,b=V.g;if(!b)return;
  if(V.ph=='result'&&(!prevV||prevV.ph!='result')){b.res.win.includes(V.me)&&!b.res.draw?SFX.win():SFX.lose();return}
@@ -653,14 +615,14 @@ function rec(){const g=V.g,r=g.res;lastRes=g.id;const me=r.rk.find(p=>p.id==V.me
  s.g++;s.c+=me.n??me.pts;s.pts=(s.pts||0)+me.pts;s.x+=me.wrong;s.ts+=me.ts;s.tn+=me.tn;if(me.fast!=null)s.fast=s.fast==null?me.fast:Math.min(s.fast,me.fast);s.lv+=Math.max(me.lives,0);
  if(r.draw&&isW){s.d++;s.st=0}else if(isW){s.w++;s.st++;s.best=Math.max(s.best,s.st)}else{s.l++;s.st=0}
  const inc=(o,k)=>o[k]=(o[k]||0)+1;inc(ST.cats,g.cat.n);inc(ST.modes,ML(g.mode));inc(ST.sizes,g.size);inc(ST.np,g.pl.length);inc(ST.diffs,DIFF[r.diff]);save()}
-function render(){const k=$('#inp'),kv=k?k.value:null,sc=$('.rows')?$('.rows').scrollTop:null,cs=$('.chain')?$('.chain').scrollTop:null,oq=$('#optq'),oqf=!!oq&&document.activeElement===oq,ol=$('.optlist'),ols=ol?ol.scrollTop:null;document.body.className=PR.anim=='off'?'noa':PR.anim=='red'?'red':'';syncTurn();syncFlag();syncGuess();eSync();
+function render(){const k=$('#inp'),kv=k?k.value:null,sc=$('.rows')?$('.rows').scrollTop:null,cs=$('.chain')?$('.chain').scrollTop:null;document.body.className=PR.anim=='off'?'noa':PR.anim=='red'?'red':'';syncTurn();syncFlag();syncGuess();eSync();
  const view=scr=='room'&&V?V.ph:scr;
- app.innerHTML=`<div class="screen" data-v="${view}">`+(scr=='room'&&V?(V.ph=='result'?resultView:({lobby,vote,draw,game,flag:flagGame,guess:guessGame,rank:rankGame,reihe:eGame,wheel,rules:rscreen,ende:matchEnde})[V.ph]||(()=>loadingCard())):({menu,play,setup,stats,rules,prefs})[scr])()+'</div>';
+ app.innerHTML=`<div class="screen" data-v="${view}">`+(scr=='room'&&V?(V.ph=='result'?resultView:({lobby,vote,draw,game,flag:flagGame,guess:guessGame,reihe:eGame,wheel,rules:rscreen,ende:matchEnde})[V.ph]||(()=>loadingCard())):({menu,play,setup,stats,rules,prefs})[scr])()+'</div>';
  const ch=$('.chain');if(ch){const n=ch.querySelector('.crw.new');if(n)n.scrollIntoView({block:'nearest'});else if(cs!=null)ch.scrollTop=cs}
  if(app.dataset.last==view)app.firstChild.classList.remove('screen');else if(app.dataset.last)window.scrollTo(0,0);app.dataset.last=view;
  const i=$('#inp');if(i&&!i.disabled){if(kv!=null)i.value=kv;i.focus({preventScroll:true})}
  const rs=$('.rows');if(rs){const n=rs.querySelector('.new');if(n)n.scrollIntoView({block:'nearest'});else if(sc!=null)rs.scrollTop=sc}
- const q2=$('#optq');if(q2&&oqf){q2.focus({preventScroll:true});try{q2.setSelectionRange(q2.value.length,q2.value.length)}catch(e){}}const l2=$('.optlist');if(l2&&ols!=null)l2.scrollTop=ols;
+ 
  mountGlobe();fitBoard()}
 // Desktop: Liste so auf Spalten verteilen, dass sie möglichst ohne vertikales Scrollen sichtbar ist.
 // Die Spaltenbreite richtet sich nach dem längsten Eintrag (Name, Wert, Punkte), damit nichts abgeschnitten wird.
@@ -697,11 +659,13 @@ function nameOk(){const n=(PR.name||'').trim();if(!n){ERR='Bitte gib zuerst eine
 // ---------- Spiel erstellen: Modusauswahl und erweiterte Einstellungen ----------
 // Entwurf auf diesem Gerät (bleibt erhalten, auch über Neuladen): Spielart, gewählte Modi je Spielart, geänderte Werte
 let DR=Object.assign({art:'duell',dm:{duell:[],einzel:[]},S:{}},LS.get('d20draft',{}));DR.dm=Object.assign({duell:[],einzel:[]},DR.dm);
+if(DR.v!==2){DR.v=2;delete DR.S.dw;delete DR.S.zn;delete DR.S.zzt;DR.dm.einzel=DR.dm.einzel.filter(m=>m!='Zuordnen')}
 let ADV=false,ADVL=false,CHK=null,CHKN=0,CHKT=null,CATS=null,LROOM=null;
 const SDF=()=>window.D20S?D20S.defaults():{};
 const dS=()=>Object.assign(SDF(),{cat:'vote'},DR.S,{art:DR.art,dm:(DR.dm[DR.art]||[]).slice()});
 function saveDraft(){LS.set('d20draft',DR);clearTimeout(CHKT);CHKT=setTimeout(()=>tx({t:'check',S:dS(),n:++CHKN}),120)}
-function newGame(art){DR.art=art;ADV=false;CHK=null;ERR='';scr='setup';if(!CATS)tx({t:'meta'});saveDraft();render()}
+function newGame(art){DR.art=art;DR.dm.duell=ALLM.slice(); // Duell: alle Modi gewählt, einzelne lassen sich abwählen
+ ADV=false;CHK=null;ERR='';scr='setup';if(!CATS)tx({t:'meta'});saveDraft();render()}
 function dset(k,v){DR.S[k]=v;saveDraft();render()}
 function dtog(m){const a=DR.art,cur=DR.dm[a]||[];if(a=='einzel')DR.dm[a]=[m];else{const i=cur.indexOf(m);if(i>=0)cur.splice(i,1);else cur.push(m);DR.dm[a]=cur}saveDraft();render()}
 function dtogc(v){const cur=(dS().fzc||[]).slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);DR.S.fzc=cur;saveDraft();render()}
@@ -721,14 +685,14 @@ ${nameRow()}${modePick(S,c)}${advBlock(S,c)}
 ${w?`<div class="fb bad" role="alert">⚠ ${esc(w)}</div>`:''}${errBox()}
 <button class="btn go big" style="width:100%;margin-top:14px" ${w||busy?'disabled':''} onclick="mkGame()">${duel?'Duell erstellen':'Spiel erstellen'}</button>
 <p class="m small" style="margin-top:8px;text-align:center">Danach bekommst du den Raumcode für deine Mitspieler.</p></div></div>`}
-// Modusauswahl (Auswahlmenü und Lobby): Karten mit Reihenfolge-Nummer, darunter der Ablauf
-function modePick(S,c){const dm=S.dm||[],duel=S.art!='einzel';
+// Modusauswahl (Auswahlmenü und Lobby): Karten mit Haken (Glücksrad) bzw. Reihenfolge-Nummer (nacheinander), darunter der Ablauf
+function modePick(S,c){const dm=S.dm||[],duel=S.art!='einzel',folge=duel&&S.dw=='folge';
  const cards=ALLM.map(m=>{const i=dm.indexOf(m),on=i>=0,w=c.mw&&c.mw[m];
-  return`<button class="mcd ${on?'on':''}" ${c.edit?'':'disabled'} aria-pressed="${on}" onclick="${c.tog}('${m}')"><span class="mci" aria-hidden="true">${MI[m]}</span><span class="mct"><b>${esc(ML(m))}</b><span>${esc(MODEDESC[m])}</span>${on&&w?`<em>⚠ ${esc(w)}</em>`:''}</span><span class="mcn" aria-hidden="true">${on?(duel?i+1:'✓'):''}</span></button>`}).join('');
- const g=S.dr||5,rad=duel&&S.dw=='rad'&&dm.length>1;
- const flow=!dm.length?'':duel?(rad?`🎡 Glücksrad: vor jedem Spiel wählt das Rad einen dieser ${dm.length} Modi.`:`Ablauf: ${dm.map((m,i)=>`<b>${i+1}</b> ${esc(ML(m))}`).join(' → ')}${dm.length>1?' → wieder von vorn':''}`)+` · ${g} Spiele, Spiel n zählt n Punkte`
+  return`<button class="mcd ${on?'on':''}" ${c.edit?'':'disabled'} aria-pressed="${on}" onclick="${c.tog}('${m}')"><span class="mci" aria-hidden="true">${MI[m]}</span><span class="mct"><b>${esc(ML(m))}</b><span>${esc(MODEDESC[m])}</span>${on&&w?`<em>⚠ ${esc(w)}</em>`:''}</span><span class="mcn" aria-hidden="true">${on?(folge?i+1:'✓'):''}</span></button>`}).join('');
+ const g=S.dr||5,rad=D20S.isRad(S);
+ const flow=!dm.length?'':duel?(rad?`🎡 Glücksrad: Vor jedem Spiel wählt das Rad einen dieser ${dm.length} Modi, Veto möglich`:dm.length==1?`Jedes Spiel: ${esc(ML(dm[0]))}`:`Ablauf: ${dm.map((m,i)=>`<b>${i+1}</b> ${esc(ML(m))}`).join(' → ')} → wieder von vorn`)+` · ${g} Spiele, Spiel n zählt n Punkte`
   :ROT.includes(dm[0])?'Runden reihum, jede gewonnene Runde 1 Punkt – wer zuerst 3 hat, gewinnt.':'Ein Spiel nach den Regeln des Modus.';
- return`<div class="lbl">${duel?'Spielmodi':'Spielmodus'}</div><p class="note" style="margin:2px 0 8px">${duel?'Mehrere möglich – sie werden in der gewählten Reihenfolge nacheinander gespielt.':'Einen Modus wählen.'}</p><div class="mcards" role="group" aria-label="Spielmodi">${cards}</div>${flow?`<p class="flow">${flow}</p>`:''}`}
+ return`<div class="lbl">${duel?'Spielmodi':'Spielmodus'}</div><p class="note" style="margin:2px 0 8px">${duel?folge?'Alle gewählten Modi werden in der gewählten Reihenfolge nacheinander gespielt.':dm.length==ALLM.length?'Alle Modi sind dabei. Antippen nimmt einen heraus.':`${dm.length} von ${ALLM.length} Modi sind dabei. Antippen nimmt einen heraus oder wieder dazu.`:'Einen Modus wählen.'}</p><div class="mcards" role="group" aria-label="Spielmodi">${cards}</div>${flow?`<p class="flow">${flow}</p>`:''}`}
 // Erweiterte Einstellungen: standardmäßig zu, nur die Einstellungen der gewählten Modi; geänderte Werte als Zusammenfassung
 function advBlock(S,c){if(!window.D20S||!(S.dm||[]).length)return'';const ch=chgList(S,c.cats);
  const btn=`<button class="btn advbtn ${c.adv?'on':''}" aria-expanded="${c.adv}" onclick="${c.advFn}()"><span>⚙️ Erweiterte Einstellungen</span><span class="m small">${ch.length?ch.length+' geändert':'Standard'}</span><span class="chev" aria-hidden="true">${c.adv?'▴':'▾'}</span></button>`;
@@ -745,7 +709,7 @@ function advRow(d,S,c){const dis=c.edit?'':'disabled',who=d.m.length==1?`<span c
  let ctl;
  if(d.type=='multi')ctl=`<div class="seg cont" role="group">${d.o.map(v=>{const on=(S[d.k]||[]).includes(v);return`<button class="${on?'on':''}" ${dis} aria-pressed="${on}" onclick="${c.togc}('${v}')">${on?'✓ ':''}${esc(CONT[v])}</button>`}).join('')}</div>${c.fpool!=null?`<p class="note">${c.fpool} Länder im Pool.</p>`:''}`;
  else if(d.type=='catmode')ctl=`<div class="seg" role="group">${d.o.map(([v,l])=>btn(v,l,S.cat==v||(v=='vote'&&!['vote','rand'].includes(S.cat)))).join('')}</div>`;
- else if(d.type=='list'){const cm=D20S.CATMODES.find(m=>(S.dm||[]).includes(m)),X=Object.assign({},S,{mode:cm}),rf=cm=='Reihenfolge',ok=x=>rf?x.type=='rank':cm=='Zuordnen'?x.type=='rank':(x.alle||x.type=='rank');
+ else if(d.type=='list'){const cm=D20S.CATMODES.find(m=>(S.dm||[]).includes(m)),X=Object.assign({},S,{mode:cm}),rf=cm=='Reihenfolge',ok=x=>rf?x.type=='rank':(x.alle||x.type=='rank');
   const groups=c.cats?[0,1,2].map(dd=>`<optgroup label="${DIFF[dd]}">${c.cats.filter(x=>x.d==dd&&ok(x)).sort((a,b)=>a.cat.localeCompare(b.cat)||a.n.localeCompare(b.n)).map(x=>{const w=why(x,X);return`<option value="${x.id}" ${S.cat==x.id?'selected':''} ${w&&S.cat!=x.id?'disabled':''}>${esc(x.n)}${w?' – '+w:''}</option>`}).join('')}</optgroup>`).join(''):'';
   const first=rf?`<option value="rand" ${S.cat=='rand'||S.cat=='vote'?'selected':''}>Zufällige Rangliste, jedes Spiel neu</option>`:`<option value="vote" ${S.cat=='vote'?'selected':''}>Abstimmung vor jedem Spiel</option><option value="rand" ${S.cat=='rand'?'selected':''}>Zufällige Liste</option>`;
   const fx=c.cats&&c.cats.find(x=>x.id==S.cat);
@@ -773,12 +737,12 @@ function lobby(){const S=V.S,host=V.me==V.host,on=V.pl.filter(p=>p.on),n=on.leng
 ${n<2?'<p class="m wait" style="margin-top:14px">Warte auf Mitspieler</p>':typ}</div>
 <div class="panel">${host?'':`<p class="note" style="margin-top:0">${esc(hn)} stellt ein – du siehst dieselben Einstellungen.</p>`}
 ${artSel}${modePick(S,c)}${advBlock(S,c)}
-${V.warn?`<div class="fb bad" role="alert">⚠ ${esc(V.warn)}</div>`:''}${errBox()}${host?`<button class="btn go big" style="width:100%;margin-top:16px" ${n<2||V.warn?'disabled':''} onclick="tx({t:'start'})">${duel?(S.dw=='rad'&&(S.dm||[]).length>1?'Duell mit Glücksrad starten':'Duell starten'):'Spiel starten'}</button>`:`<p class="m wait">Warte auf den Start</p>`}</div></div>`}
+${V.warn?`<div class="fb bad" role="alert">⚠ ${esc(V.warn)}</div>`:''}${errBox()}${host?`<button class="btn go big" style="width:100%;margin-top:16px" ${n<2||V.warn?'disabled':''} onclick="tx({t:'start'})">${duel?(D20S.isRad(S)?'Duell mit Glücksrad starten':'Duell starten'):'Spiel starten'}</button>`:`<p class="m wait">Warte auf den Start</p>`}</div></div>`}
 // An- und Abwählen in Mehrfachauswahlen: immer vom aktuellen Serverstand aus, daher auch mehrfach hintereinander zuverlässig
 function tog(k,v){if(!V)return;const cur=(k=='dm'?(V.S.dm||ALLM):V.S[k]||[]).slice(),i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);tx({t:'set',k,v:cur})}
 // ---------- Modi, Glücksrad und Veto ----------
-const ALLM=['Aufzaehlen','Reihenfolge','Zuordnen','Luftlinie','Flaggenraten','Flaggenzuordnen','Laenderraten','Laenderumrisse'];
-const MI={Aufzaehlen:'📋',Reihenfolge:'↕️',Zuordnen:'🧩',Luftlinie:'📏',Flaggenraten:'🏳️',Flaggenzuordnen:'🗺️',Laenderraten:'🌍',Laenderumrisse:'✏️'};
+const ALLM=['Aufzaehlen','Reihenfolge','Luftlinie','Flaggenraten','Flaggenzuordnen','Laenderraten','Laenderumrisse'];
+const MI={Aufzaehlen:'📋',Reihenfolge:'↕️',Luftlinie:'📏',Flaggenraten:'🏳️',Flaggenzuordnen:'🗺️',Laenderraten:'🌍',Laenderumrisse:'✏️'};
 const ZN=[['Top 10',10],['Top 20',20],['Top 30',30]];
 // Glücksrad: Ergebnis kommt vom Server, das Rad läuft synchron dorthin aus
 function wheelAngle(W,el){const N=W.opts.length,sl=360/N,ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
@@ -788,8 +752,8 @@ function wheelAngle(W,el){const N=W.opts.length,sl=360/N,ease=t=>1-Math.pow(1-Ma
 function wheelSvg(W){const N=W.opts.length,R0=150,C=160,sl=2*Math.PI/N,cols=['#2E6B57','#4A5A9E','#A97A2C','#94403F','#2D5F8C','#7A4D88','#4C7438','#9A5E2A','#55606F'];
  const pt=a=>[C+R0*Math.sin(a),C-R0*Math.cos(a)];let g='';
  W.opts.forEach((m,i)=>{const a0=i*sl,a1=(i+1)*sl,[x0,y0]=pt(a0),[x1,y1]=pt(a1),am=(i+.5)*sl*180/Math.PI;
-  g+=`<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R0} ${R0} 0 ${sl>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${cols[i%cols.length]}" stroke="#0B0D11" stroke-width="2"/>`;
-  g+=`<g transform="rotate(${am.toFixed(1)} ${C} ${C})"><text x="${C}" y="${C-R0+30}" text-anchor="middle" font-size="22">${MI[m]}</text><text x="${C}" y="${C-R0+52}" text-anchor="middle" font-size="${N>7?10:11}" fill="#fff" font-weight="700">${esc(ML(m)).replace('-Challenge','')}</text></g>`});
+  g+=`<path d="M${C} ${C}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R0} ${R0} 0 ${sl>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" fill="${W.out===i?'#2A2E36':cols[i%cols.length]}" stroke="#0B0D11" stroke-width="2"/>`;
+  g+=`<g transform="rotate(${am.toFixed(1)} ${C} ${C})"${W.out===i?' opacity=".35"':''}><text x="${C}" y="${C-R0+30}" text-anchor="middle" font-size="22">${MI[m]}</text><text x="${C}" y="${C-R0+52}" text-anchor="middle" font-size="${N>7?10:11}" fill="#fff" font-weight="700">${esc(ML(m)).replace('-Challenge','')}</text></g>`});
  return`<svg viewBox="0 0 320 340" class="wheel" role="img" aria-label="Glücksrad"><g id="wheelg">${g}<circle cx="${C}" cy="${C}" r="22" fill="#0B0D11" stroke="#F3B23C" stroke-width="3"/></g><path d="M${C-14} 2L${C+14} 2L${C} 30Z" fill="#F3B23C" stroke="#0B0D11" stroke-width="2"/></svg>`}
 function wheelFrame(){if(typeof requestAnimationFrame=='function')requestAnimationFrame(wheelFrame);const g=document.getElementById('wheelg');if(!g||!V||!V.W)return;
  const el=V.W.el+(Date.now()-(V.wr||Date.now()));g.setAttribute('transform',`rotate(${wheelAngle(V.W,el).toFixed(2)} 160 160)`)}
@@ -797,7 +761,7 @@ if(typeof requestAnimationFrame=='function')requestAnimationFrame(wheelFrame);
 function wheel(){const W=V.W,P=V.P,on=V.pl.filter(p=>p.on),cur=W.opts[W.spins[W.spins.length-1]],spin=W.stage=='spin'||W.stage=='spin2',mine=W.mine,veto=W.stage=='veto';
  const stake=`Spiel ${W.round} – der Sieger bekommt <b>${W.round} ${W.round==1?'Punkt':'Punkte'}</b>.`+(ROT.includes(cur)?` <b>${fname(P.starter)}</b> beginnt, dann reihum.`:'');
  let box,ctrl='';
- if(spin)box=`<h2 class="wait">${W.stage=='spin2'?'Veto! Das Rad dreht ein letztes Mal':'Das Rad dreht'}</h2>`;
+ if(spin)box=`<h2 class="wait">${W.stage=='spin2'?'Veto! Das Rad dreht ein letztes Mal':'Das Rad dreht'}</h2>${W.out!=null?`<p class="m small">${esc(ML(W.opts[W.out]))} ist nicht mehr dabei.</p>`:''}`;
  else if(veto){box=`<div class="kicker">Gezogen</div><div class="sol">${MI[cur]} ${esc(ML(cur))}</div><p class="m">${stake}</p>
 <div class="fclk" style="margin-top:12px"><div class="clock" id="wclk">${Math.ceil(W.rem/1000)}</div><div class="grow"><div class="m small">Veto ab ${W.need} von ${W.n} Stimmen · ${W.voted.length}/${on.length} abgestimmt</div><div class="tbar sec" style="margin-top:6px"><i id="wbar" style="width:${100*W.rem/W.tot}%"></i></div></div></div>`;
   ctrl=mine==null?`<button class="btn go big" onclick="tx({t:'veto',v:false})">👍 Spielen</button><button class="btn big" onclick="tx({t:'veto',v:true})">✋ Veto</button>`:`<span class="tag">${mine?'Veto eingelegt':'Du willst spielen'}</span>`}
@@ -806,14 +770,13 @@ function wheel(){const W=V.W,P=V.P,on=V.pl.filter(p=>p.on),cur=W.opts[W.spins[W.
  return ghead('🎡 Glücksrad',`Spiel ${W.round} · ${W.round} ${W.round==1?'Punkt':'Punkte'} · ${pgame(P)}`)+`<div class="stage"><section class="panel wheelp"><div class="wheelbox">${wheelSvg(W)}</div><div class="wbox">${box}</div></section></div>`+pult({live:veto&&mine==null,info:pinfo('Glücksrad · Spiel '+W.round,veto?'Spielen oder Veto?':spin?'Das Rad dreht':'Modus steht fest'),ctrl:ctrl||`<div class="pd-msg">${spin?'Gleich steht der Modus fest …':'Gleich geht es los …'}</div>`,plates:plt,label:'Spielstand'})}
 // Regeln je Modus als kurze Stichpunkte – eine Quelle für die Modus-Kachel und „So wird gespielt“
 const MODEDESC={Aufzaehlen:'Alle Einträge einer Liste mit fester Anzahl finden – reihum, aus dem Kopf.',Reihenfolge:'Abwechselnd die Einträge einer Top-20-Liste einsortieren – nur anklicken. Wer sich vertut, scheidet aus der Runde aus.',
- Zuordnen:'Schwierige Ranglisten: Plätze aus einer vollständigen Auswahlliste besetzen.',Luftlinie:'Abwechselnd zwölf Städtepaare nach ihrer Luftlinie einsortieren – nur anklicken. Wer sich vertut, scheidet aus.',
+ Luftlinie:'Abwechselnd zwölf Städtepaare nach ihrer Luftlinie einsortieren – nur anklicken. Wer sich vertut, scheidet aus.',
  Flaggenraten:'Flaggen erkennen, buzzern, Namen eingeben.',Flaggenzuordnen:'Mehrere Flaggen gleichzeitig: Flagge wählen, Land auf der Karte anklicken.',Laenderraten:'Ein Land aus fünf Hinweisen erraten.',Laenderumrisse:'Ein Land erkennen, während sein Umriss gezeichnet wird.'};
 function ruleList(m,S,art){S=Object.assign(SDF(),S||{});art=art||S.art||'duell';const T=x=>x?D20S.fmt(x):'ohne Zeitlimit',ans=S.ans=='map'?'auf der Karte antippen':'eintippen',k=S.ordn||20;
  const SP=art=='einzel'?(ROT.includes(m)?'Einzelspiel: Jede gewonnene Runde bringt 1 Punkt, wer zuerst 3 hat, gewinnt.':''):'Duell: Der Sieger bekommt den Punktwert des Spiels – Spiel 1 = 1 Punkt, Spiel 2 = 2 Punkte usw.';
  const EIN=['Richtig: Der Eintrag bleibt stehen, der Nächste ist dran. Falsch oder Zeit abgelaufen: Du scheidest aus dieser Runde aus, die anderen spielen weiter.','Wer als Letzter übrig bleibt, gewinnt die Runde – zu zweit entscheidet der erste Fehler. Sind alle eingeordnet, gibt es eine neue Aufgabe für die Verbliebenen.'];
  return({Aufzaehlen:['Gesucht sind alle Einträge einer Liste mit fester Anzahl – reihum nennen ('+ans+').',(S.azt?T(S.azt)+' pro Zug. ':'Ohne Zeitlimit. ')+'Falsch, doppelt'+(S.azt?' oder zu spät':'')+' = 1 von '+S.alv+' Leben weg.','Ende: alle gefunden oder jemand ohne Leben.','Die kürzeste Ø Antwortzeit je richtiger Antwort gewinnt das Spiel.',SP],
   Reihenfolge:['Alle sehen dieselbe Top-'+k+'-Liste. Ein zufälliger Eintrag steht als Referenz in der Grafik, die übrigen '+(k-1)+' stehen zur Auswahl.','Reihum ist immer einer dran: Antwort anklicken, Stelle wählen (darüber, darunter oder dazwischen), bestätigen. '+(S.rzt?T(S.rzt)+' je Zug.':'Ohne Zeitlimit.'),...EIN,SP],
-  Zuordnen:['Alle sehen dieselbe Rangliste und die vollständige Auswahlliste.','Je Runde 5 Plätze: Platz antippen, Eintrag aus der Liste wählen. '+(S.zzt?T(S.zzt)+'.':'Ohne Zeitlimit – die Runde endet, wenn alle abgegeben haben.'),'Je richtiger Platz +1. Aufgelöste Einträge sind danach vergeben.','Meiste Punkte gewinnen das Spiel, bei Gleichstand die schnellere Abgabe.',SP],
   Luftlinie:['Vorgegeben ist eine Referenzstrecke zwischen zwei Städten – ohne Entfernung.','12 Städtepaare stehen zur Auswahl. Reihum ordnet jeder eines ein: größere Distanz oben, kleinere unten. '+(S.lzt?T(S.lzt)+' je Zug.':'Ohne Zeitlimit.'),'Zu sehen sind nur die Städtepaare. Die Entfernungen (Luftlinie zwischen den Stadtkoordinaten) erscheinen erst in der Auflösung.',...EIN,SP],
   Flaggenraten:['Flagge erkennen, buzzern, Namen eingeben – '+(S.frt?T(S.frt)+' pro Flagge':'ohne Zeitlimit je Flagge')+', nach dem Buzzer '+T(S.fbz)+' zum Antworten.','Richtig = +1, falsch = −1.'+(S.fnb?' Danach '+T(S.fnb)+' für die anderen.':''),'Alle drücken ⏭ = nächste Flagge.',S.frz+' Punkte gewinnen das Spiel.',SP],
   Flaggenzuordnen:['Flagge antippen, dann das Land auf der Karte anklicken – es färbt sich in der Farbe der Flagge. Nochmal anklicken hebt die Zuordnung auf.','Buzzer erst, wenn alle Flaggen zugeordnet sind – dann wird für alle gewertet und aufgelöst.','Je richtige Zuordnung +1. Wer buzzert: je falsche −1. Zeit: '+(S.fzt?T(S.fzt)+' pro Runde':'ohne Zeitlimit')+'.','21 Punkte oder die meisten nach '+(S.fzr||10)+' Runden gewinnen das Spiel.',SP],
@@ -825,7 +788,6 @@ const exr=(a,b,c)=>`<div class="exr ${c||''}"><b>${a}</b><span>${b||''}</span></
 function ruleEx(m){const X={
  Aufzaehlen:`<div class="exq">Liste: <b>Die 5 Monde des Planeten Kalo</b> · Fortschritt 2 von 5</div>${exr('Anna: „Bex“','✓ 3,1 s','ok')}${exr('Ben: „Zorn“','✗ gehört nicht dazu, −1 ♥','bad')}${exr('Anna: „Bex“','✗ schon genannt, −1 ♥','bad')}${exr('Ben: „Ari“','✓ 5,4 s','ok')}`,
  Reihenfolge:`<div class="exq">Liste: <b>Höchste Türme von Mittelstadt</b> · oben = höchster · Referenz: Nordturm</div>${exr('Anna: Glockenturm unter Nordturm','✓ bleibt stehen','ok')}${exr('Ben: Wasserturm über Nordturm','✓ bleibt stehen','ok')}${exr('Anna: Mühlenturm zwischen Wasserturm und Nordturm','✗ gehört weiter nach unten','bad')}<div class="exn">Anna scheidet aus. Zu zweit gewinnt Ben das Spiel – in Spiel 3 also 3 Punkte.</div>`,
- Zuordnen:`<div class="exq">Frage: <b>Größte Seen von Beispielland</b></div><div class="exg"><div>${exr('Platz 1','Kornsee ✓','ok')}${exr('Platz 3','Ormsee ✗','bad')}</div><div class="exo"><span>Kalisee</span><span>Kornsee</span><span>Ormsee</span><span>Pelsee</span></div></div><div class="exn">Lösung Platz 3: Kalisee. Kornsee und Kalisee sind danach vergeben.</div>`,
  Luftlinie:`<div class="exq">Erfundene Städte A bis E · oben = größere Distanz</div>${exr('Referenz','A – B','ref')}${exr('Anna: C – D unter A – B','✓ bleibt stehen','ok')}${exr('Ben: B – D über A – B','✓ bleibt stehen','ok')}${exr('Anna: A – E zwischen B – D und A – B','✗ gehört weiter nach oben','bad')}<div class="exn">Entfernungen sieht man erst in der Auflösung. Anna scheidet aus, Ben gewinnt.</div>`,
  Flaggenraten:`<div class="exg"><span class="exflag" role="img" aria-label="erfundene Flagge"></span><div>${exr('Ben: „Morvia“','✗ −1','bad')}${exr('Anna: „Vandria“','✓ +1','ok')}</div></div><div class="exn">Flagge und Länder sind erfunden.</div>`,
  Flaggenzuordnen:`${exr('<span class="exflag sm"></span>Flagge 1 → auf der Karte angeklickt','Land eingefärbt')}${exr('<span class="exflag sm b"></span>Flagge 2 → auf der Karte angeklickt','Land eingefärbt')}${exr('Alle zugeordnet – Anna buzzert','Vandria ✓ +1 · Morvia ✗ −1','')}<div class="exn">Flaggen und Länder sind erfunden.</div>`,
@@ -874,7 +836,7 @@ function matchBar(){const P=V.P,N=V.N,a=P&&P.last,on=V.pl.filter(p=>p.on),me=N&&
 // Einzelspiel beendet: nochmal (gleiche Einstellungen) oder zurück in die Lobby
 function einzelBar(){const host=V.me==V.host;return`<section class="duelbar glass"><div class="row between"><span class="tag">🎯 Einzelspiel · ${esc(ML(V.lg?V.lg.mode:V.S.mode))}</span></div>
 <div class="row" style="margin-top:10px">${host?`<button class="btn go big" onclick="tx({t:'again'})">Nochmal spielen</button><button class="btn" onclick="tx({t:'tolobby'})">Zur Lobby</button>`:'<span class="m wait">Nochmal oder Lobby: Warte auf den Gastgeber</span>'}<button class="btn ghost" style="margin-left:auto" onclick="leaveRoom()">Raum verlassen</button></div></section>`}
-const lastInner=()=>(V.f?fresult:V.c?gresult:V.k?kresult:V.g?result:()=>'')();
+const lastInner=()=>(V.f?fresult:V.c?gresult:V.g?result:()=>'')();
 function resultView(){NOHEAD=false;return matchBar()+lastInner()}
 // Duell entschieden bzw. Einzelspiel-Serie gewonnen: Gewinnerbildschirm mit Endstand und Revanche, darunter das letzte Spiel
 function matchEnde(){const P=V.P,host=V.me==V.host;if(!P)return loadingCard();const w=V.pl[P.win]||{},a=P.last,mode=a&&a.mode;
@@ -947,7 +909,7 @@ function tokenSync(){}
 function syncTurn(){const T=V&&V.g&&V.ph=='game'?V.g.T:null,id=T?T.id:null;if(id!==PT){PT=id;SEL=null;INFO=''}}
 // Flaggen: neue Flagge/Runde setzt Auswahl zurück, neue Phase oder neuer Buzzer gibt die Eingabe frei
 function syncFlag(){const f=V&&V.ph=='flag'?V.f:null,c=f&&f.cur,id=c?f.id+':'+c.n+':'+c.ph+':'+(Array.isArray(c.buzz)?c.buzz.length:0):null;
- if(id!==FK){const nr=!FK||!id||FK.split(':').slice(0,2).join()!==id.split(':').slice(0,2).join();FK=id;FSENT=false;if(nr){FSEL=0;OPTQ=''}}}
+ if(id!==FK){const nr=!FK||!id||FK.split(':').slice(0,2).join()!==id.split(':').slice(0,2).join();FK=id;FSENT=false;if(nr)FSEL=0}}
 function submit(){if(!V||V.ph!='game')return;const g=V.g,T=g.T;if(T.done||T.pid!=V.me)return;
  if(g.ans=='map'){if(!SEL)return;tx({t:'pick',key:SEL});return}
  const i=$('#inp');if(!i)return;const v=i.value.trim();if(!v)return;
@@ -986,61 +948,6 @@ function result(){const g=V.g,r=g.res,w=r.win.map(i=>g.pl[i]),c=r.cat;
  :`<table><tr><th>Platz</th><th>Spieler</th><th>Punkte</th><th class="hide-s">Richtig</th><th>Leben</th><th class="hide-s">Falsch</th><th>Ø Zeit</th></tr>${r.rk.map(x=>{const p=g.pl[x.id];return`<tr><td class="n">${x.place}</td><td>${av(p)} ${esc(p.name)}</td><td class="n">${x.pts}</td><td class="hide-s">${x.n??'–'}</td><td>${hearts({lives:x.lives})}</td><td class="hide-s">${x.wrong}</td><td>${x.avg!=null?secs(x.avg):'–'}</td></tr>`}).join('')}</table>`}${tbNote(r,g)}</div>
 <div class="rstage ${g.ans=='map'?'map':''}" style="margin-top:16px">${g.ans=='map'?`<section class="panel globe"><h3>Auf der Karte</h3><div id="globeslot"></div><div class="legend"><span><i style="background:#3DCB8A"></i>gefunden</span><span><i style="background:#B84A57"></i>nicht gefunden</span></div></section>`:''}<section class="panel board"><div class="row between"><h3>${g.cat.type=='rank'?'Komplette Rangliste':'Alle Einträge'}</h3><span class="m small">${g.placed.length+' von '+g.size+' gefunden'}${g.cat.u&&g.cat.type=='rank'?' · Werte in '+esc(g.cat.u):''}</span></div>${rows()}</section>
 <section class="panel turn"><h3>Quelle und Definition</h3><div class="src" style="margin-top:8px"><div class="row" style="margin-bottom:8px">${verTag(c.ver&&c.ver.s)}<span class="tag">${c.fixed?'feste Anzahl: '+c.count:'offene Liste: '+c.count}</span>${c.fixed&&g.size<c.count?`<span class="tag">gespielt: Top ${g.size}</span>`:''}</div><p>${esc(c.desc)}</p>${c.sort?sortDef(c):''}<p><b>Quelle:</b> ${esc(c.src)}</p><p><b>Stand:</b> ${esc(c.y)}</p>${c.ver&&c.ver.n?`<p><b>Prüfung:</b> ${esc(c.ver.n)}</p>`:''}</div></section></div>`}
-// ---------- Zuordnen: Rangliste mit vollständiger Auswahlliste ----------
-// Platz antippen = Ziel; Eintrag aus der Auswahlliste wählen = auf das Ziel legen (ohne Ziel: erster freier Platz).
-// Ein Eintrag liegt höchstens auf einem Platz – wählt man einen belegten, wandert er. Aufgelöste Einträge sind vergeben.
-let KSEL=null,KR=null,KT=null;
-function kfree(m,skip){return m.findIndex((x,j)=>x==null&&j!==skip)}
-function kslot(i){const c=V.k&&V.k.cur;if(!c||c.ph!='place'||c.myDone)return;
- if(KSEL!=null){tx({t:'kput',slot:i,item:KSEL});KSEL=null;KT=null;render();return}
- KT=KT===i?null:i;render()}
-function kchoose(it){const c=V.k&&V.k.cur;if(!c||c.ph!='place'||c.myDone)return;const o=V.k.opts[it];if(!o||o.r!=null)return;const m=c.mine;
- const s=KT!=null?KT:kfree(m,-1);
- if(s<0){KSEL=KSEL===it?null:it;render();return} // alle Plätze belegt: Eintrag merken, dann Platz antippen
- tx({t:'kput',slot:s,item:it});KT=null;KSEL=null;render()}
-function zChoose(i){OPTQ='';const q=$('#optq');if(q)q.value='';kchoose(i)}
-function kclear(i){tx({t:'kput',slot:i,item:null});KSEL=null;KT=i}
-function kdrop(e,i){e.preventDefault();const it=+e.dataTransfer.getData('text/plain');if(Number.isInteger(it)){tx({t:'kput',slot:i,item:it});KSEL=null;KT=null}}
-function kdone(){tx({t:'kdone'})}
-const zlab=(c,i)=>c.span&&c.span[i]?c.span[i][0]+'–'+c.span[i][1]:String(c.slots[i]);
-function kstat(c,id){const p=V.pl[id];if(c.ph=='reveal'){const x=c.res.all[id];return x?`${dlt(x.ok)} <span class="ok">${x.ok}/${c.slots.length} richtig</span>`:''}
- return c.done.includes(+id)?'<span class="ok">✓ fertig</span>':`${c.prog[id]||0}/${c.slots.length} belegt${p&&!p.on?' · getrennt':''}`}
-function fxK(){const a=prevV&&prevV.k,b=V.k;if(!b)return;
- if(V.ph=='result'&&(!prevV||prevV.ph!='result')){b.res&&b.res.win.includes(V.me)&&!b.res.draw?SFX.win():SFX.lose();return}
- if(a&&a.cur&&b.cur&&a.id==b.id&&a.cur.n==b.cur.n&&a.cur.ph=='place'&&b.cur.ph=='reveal'&&b.cur.res.mine)b.cur.res.mine.ok?SFX.ok():SFX.bad()}
-// Auswahlliste: alle Einträge alphabetisch; aufgelöste mit Platz (nicht mehr wählbar), eigene Zuordnung mit Zielplatz
-function zOpts(k,c,locked,tgt){const O=k.opts,q=nrm(OPTQ).trim(),at=new Map();c.mine.forEach((x,j)=>{if(x!=null)at.set(x,j)});
- const long=O.length>12,grp=O.length>30,G=[];O.forEach((o,i)=>{const l=grp?(nrm(o.n).trim().charAt(0)||'#').toUpperCase():'';if(!G.length||G[G.length-1].l!==l)G.push({l,o:[]});G[G.length-1].o.push([o,i])});
- let vis=0;const body=G.map(g=>{let any=false;const its=g.o.map(([o,i])=>{const solved=o.r!=null,j=at.has(i)?at.get(i):null,hit=!q||nrm(o.n).includes(q);if(hit){vis++;any=true}
-   const badge=solved?`<span class="ob done">Platz ${o.r}</span>`:j!=null?`<span class="ob">${zlab(c,j)}</span>`:'';
-   return`<button class="opt ${solved?'solved':KSEL===i?'on':j!=null?'used':''}" data-n="${esc(nrm(o.n))}" ${hit?'':'hidden'} ${solved||locked?'disabled':`draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${i}')"`} role="option" aria-selected="${j!=null}" aria-label="${esc(o.n)}${solved?', aufgelöst: Platz '+o.r:j!=null?', liegt auf Platz '+zlab(c,j):''}" onclick="zChoose(${i})"><span class="on-n">${esc(o.n)}</span>${badge}</button>`}).join('');
-  return(grp?`<div class="optl" ${any?'':'hidden'}>${esc(g.l)}</div>`:'')+its}).join('');
- const open=O.filter(o=>o.r==null).length;
- const hint=c.myDone?'Abgegeben – warte auf die anderen':KSEL!=null?'Platz antippen – die Einträge tauschen':tgt>=0?`Eintrag für Platz ${zlab(c,tgt)} wählen`:'Alle Plätze belegt – zum Ändern Platz antippen';
- return`<section class="optbox" aria-label="Auswahlliste"><div class="optbar"><div class="opth">Auswahlliste<small>${hint} · alle ${O.length} Einträge, ${open} noch offen</small></div>${long?`<input class="field optq" id="optq" type="search" placeholder="Liste filtern" value="${esc(OPTQ)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Liste filtern" oninput="optFilter(this.value)" onkeydown="if(event.key=='Enter'){event.preventDefault();optFirst()}">`:''}</div><div class="optlist" role="listbox" aria-label="Alle ${O.length} Einträge">${body}<p class="optempty" ${vis?'hidden':''}>Kein Eintrag passt zum Filter.</p></div></section>`}
-function rankGame(){const k=V.k;if(!k)return'<p class="m wait">Lade</p>';const c=k.cur,top=sub=>ghead(esc(k.list.n),sub);
- if(!c)return top('Zuordnen · '+k.n+' Plätze in '+k.rounds+' Runden')+loadingCard();
- const rid=k.id+':'+c.n;if(KR!==rid){KR=rid;KSEL=null;KT=null;OPTQ=''}
- const rev=c.ph=='reveal',mine=c.mine,full=mine.every(x=>x!=null),locked=c.myDone||rev,R=rev?c.res:null;
- if(locked){KSEL=null;KT=null}
- const ff=kfree(mine,-1),tgt=KT!=null?KT:KSEL==null?ff:-1;
- const slots=c.slots.map((_,i)=>{
-  if(rev){const s=R.sol[i],ok=R.mine?R.mine.slots[i]:null,had=R.mine?R.mine.picks[i]:null;
-   return`<div class="kslot rev ${ok===true?'ok':ok===false?'bad':''}"><span class="kno">${zlab(c,i)}</span><span class="knm">${esc(s.name)}<small>${s.v!=null?fv(s.v,k.list.u):''}${c.span&&c.span[i]?' · gleichauf, Reihenfolge egal':''}</small></span><span class="kme">${ok===true?'✓':ok===false?'✗ '+esc(had||''):'–'}</span></div>`}
-  const it=mine[i],on=!locked&&i===tgt;
-  return`<div class="kslot ${it!=null?'full':''} ${on?'target':''}" role="button" tabindex="0" aria-pressed="${KT===i}" aria-label="Platz ${zlab(c,i)}${it!=null?': '+esc(k.opts[it].n):', frei'}" ${locked?'':`onclick="kslot(${i})" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();kslot(${i})}" ondragover="event.preventDefault()" ondrop="kdrop(event,${i})"`}><span class="kno">${zlab(c,i)}</span>${it!=null?`<span class="knm">${esc(k.opts[it].n)}</span>${locked?'':`<button class="kx" aria-label="Platz ${zlab(c,i)} leeren" onclick="event.stopPropagation();kclear(${i})">×</button>`}`:`<span class="knm free">${on?'← Eintrag aus der Liste wählen':'frei'}</span>`}</div>`}).join('');
- const tie=c.span&&c.span.some(Boolean)?'<p class="m small" style="margin:6px 0 0">Gleichauf liegende Plätze zählen in beliebiger Reihenfolge.</p>':'';
- const screen=`<section class="panel fpanel" aria-live="polite">${tline('kclk','kbar',c.rem,c.tot,rev?'rev':'',rev?'Weiter in':'')}
-<div class="zq"><span class="kicker">${rev?'Auflösung':'Gefragt'}</span><b>Welche Einträge gehören auf ${c.slots.length==1?'diesen Platz':'diese Plätze'}?</b></div>${sortDef(k.list)}
-<div class="kgrid ${rev?'rev':''}"><div class="kslots" role="list">${slots}${tie}</div>${rev?'':zOpts(k,c,locked,tgt)}</div></section>`;
- const ctrl=rev?freadyRow(c):`<button class="btn go big" ${full&&!c.myDone?'':'disabled'} onclick="kdone()">${c.myDone?'Abgegeben ✓':'Fertig'}</button>${full||c.myDone?'':'<span class="pd-msg">Erst alle Plätze belegen</span>'}`;
- return top(`Zuordnen · Runde ${c.n} von ${k.rounds} · ${k.opts.filter(o=>o.r!=null).length} von ${k.n} Plätzen aufgelöst`)+`<div class="stage">${screen}</div>`+pult({live:full&&!c.myDone&&!rev,info:pinfo('Runde '+c.n+' von '+k.rounds,rev?'Auflösung':c.myDone?'Abgegeben':'Plätze besetzen'),ctrl,plates:plates(V.pl.map(p=>({id:p.id,pts:k.pts[p.id]||0,st:kstat(c,p.id)})))})}
-function kresult(){const k=V.k,r=k.res,w=r.win.map(i=>V.pl[i]);
- const head=r.draw?`<div class="crown">🤝</div><h1>Unentschieden</h1>`:`<div class="crown">${AV[w[0].av]}</div><h1>${esc(w[0].name)} gewinnt das Spiel</h1>`;
- const all=k.opts.filter(o=>o.r!=null).sort((a,b)=>a.r-b.r||a.n.localeCompare(b.n,'de'));
- return`${NOHEAD?`<h3>Letztes Spiel: Zuordnen · ${esc(k.list.n)}</h3>`:`<div class="panel winner gwin">${head}<p class="m">Zuordnen · ${esc(k.list.n)} · ${r.rounds} Runden · ${mmss(r.dur)} Minuten</p>${r.tb=='time'?'<p class="tbnote">Punktgleich – entschieden durch die schnellere Abgabe.</p>':r.tb=='none'?'<p class="tbnote">Punkte und Zeit gleich – Unentschieden.</p>':''}</div>`}
-<div class="rstage fres" style="margin-top:16px"><section class="panel board tw"><h3>Punkte im Spiel</h3><table><tr><th>Platz</th><th>Spieler</th><th>Punkte</th><th>Zeit</th></tr>${r.rk.map(x=>{const p=V.pl[x.id];return`<tr><td class="n">${x.place}</td><td>${AV[p.av]} ${esc(p.name)}${x.id==V.me?' <span class="m">(du)</span>':''}</td><td class="n">${x.pts} / ${r.max}</td><td>${secs(x.time/1000)}</td></tr>`}).join('')}</table></section>
-<section class="panel"><h3>Die Rangliste</h3><p class="m small" style="margin:4px 0 8px">${esc(k.list.n)}${k.list.u?' · Werte in '+esc(k.list.u):''}${k.list.y?' · Stand '+esc(k.list.y):''}</p><div class="zrank">${all.map(o=>`<div class="rw"><span class="no">${o.r}</span><span>${esc(o.n)}</span><span class="val">${o.v!=null?Number(o.v).toLocaleString('de-DE'):''}</span></div>`).join('')}</div>${k.list.src?`<p class="m small" style="margin-top:10px"><b>Quelle:</b> ${esc(k.list.src)}</p>`:''}</section></div>`}
 // ---------- Reihenfolge und Luftlinie: Einordnen reihum ----------
 // Reihenfolge und Luftlinie: alle ordnen abwechselnd in dieselbe Reihenfolge ein. Wer dran ist, klickt rechts eine
 // Antwort an, wählt links die Stelle (darüber, darunter oder zwischen zwei eingeordneten) und bestätigt; bis dahin
@@ -1181,13 +1088,6 @@ function fzuord(){const f=V.f,c=f.cur;if(!c)return fintro(f);
  const plt=plates(V.pl.map(p=>({id:p.id,pts:f.pts[p.id]||0,act:rev&&c.buzz===p.id,st:fstat2(c,p.id)})),{goal:f.target});
  const info=rev?pinfo('Runde '+c.n,'Auflösung'):`<img class="pflag" src="${esc(c.flags[FSEL].flag)}" alt="Ausgewählte Flagge" style="--fc:${c.flags[FSEL].col}">`+pinfo('Flagge '+(FSEL+1)+' ausgewählt',mine[FSEL]?'zugeordnet':'Land antippen');
  return ftop(f,`Runde ${c.n}${c.extra?' (Zusatzrunde)':' von '+c.rounds} · Ziel: ${f.target} Punkte`)+`<div class="stage fz">${tray}${map}</div>`+pult({live:!rev&&c.done,info,ctrl,aux:buzz,plates:plt})}
-let OPTQ='';
-const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9 ]/g,' ');
-function optFilter(v){OPTQ=v;const q=nrm(v).trim(),L=$('.optlist');if(!L)return;let vis=0,cur=null,any=false;
- for(const e of L.children){if(e.classList.contains('optl')){if(cur)cur.hidden=!any;cur=e;any=false;continue}
-  if(e.classList.contains('opt')){const h=!q||e.dataset.n.includes(q);e.hidden=!h;if(h){vis++;any=true}}}
- if(cur)cur.hidden=!any;const em=L.querySelector('.optempty');if(em)em.hidden=!!vis}
-function optFirst(){const b=document.querySelector('.optlist .opt:not([hidden])');if(b)b.click()}
 function fsel(i){if(!V.f||!V.f.cur||V.f.cur.ph!='assign')return;FSEL=i;render();if(innerWidth<900)setTimeout(gShowGlobe,60)} // Handy: nach der Wahl der Flagge die Karte ins Bild holen
 function fdrag(e,i){e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';FSEL=i;document.body.classList.add('dragging')}
 function fzAssign(slot,key){const c=V.f&&V.f.cur;if(!c||c.ph!='assign')return;tx({t:'assign',slot,key});
@@ -1205,11 +1105,6 @@ function fresult(){const f=V.f,r=f.res,w=r.win.map(i=>V.pl[i]),L=f.last;
  return`${NOHEAD?`<h3>Letztes Spiel: ${f.kind=='raten'?'Flaggen raten':'Flaggen zuordnen'}</h3>`:`<div class="panel winner gwin">${head}<p class="m">${f.kind=='raten'?'Flaggen raten':'Flaggen zuordnen'} · ${reached?'Ziel von '+r.target+' Punkten erreicht':'alle Runden gespielt'} · ${r.flags} ${f.kind=='raten'?(r.flags==1?'Flagge':'Flaggen'):(r.flags==1?'Runde':'Runden')} · ${mmss(r.dur)} Minuten</p></div>`}
 <div class="rstage fres" style="margin-top:16px"><section class="panel board tw"><h3>Punkte im Spiel</h3><table><tr><th>Platz</th><th>Spieler</th><th>Punkte</th></tr>${r.rk.map(x=>{const p=V.pl[x.id];return`<tr><td class="n">${x.place}</td><td>${AV[p.av]} ${esc(p.name)}${x.id==V.me?' <span class="m">(du)</span>':''}</td><td class="n">${x.pts}</td></tr>`}).join('')}</table></section>
 <section class="panel globe"><h3>${f.kind=='raten'?'Auflösung':'Letzte Runde'}</h3><div style="margin-top:10px">${last}</div><div id="globeslot"></div></section></div>`}
-// Statistik für Zuordnen und Luftlinie (gleiches Schema wie bei den Flaggen-Duellen)
-function recKL(x,mode,cat){const r=x.res;lastRes=x.id;const me=r.rk.find(y=>y.id==V.me);if(!me)return;
- const nm=V.pl[V.me].name,s=ST.pl[nm]=ST.pl[nm]||{g:0,w:0,l:0,d:0,c:0,x:0,ts:0,tn:0,fast:null,lv:0,j:0,st:0,best:0,b3:0,b5:0},isW=r.win.includes(V.me);
- s.g++;s.pts=(s.pts||0)+me.pts;if(r.draw&&isW){s.d++;s.st=0}else if(isW){s.w++;s.st++;s.best=Math.max(s.best,s.st)}else{s.l++;s.st=0}
- const inc=(o,y)=>o[y]=(o[y]||0)+1;inc(ST.cats,cat);inc(ST.modes,mode);inc(ST.np,V.pl.length);save()}
 function recF(){const f=V.f,r=f.res;lastRes=f.id;const me=r.rk.find(x=>x.id==V.me);if(!me)return;
  const nm=V.pl[V.me].name,s=ST.pl[nm]=ST.pl[nm]||{g:0,w:0,l:0,d:0,c:0,x:0,ts:0,tn:0,fast:null,lv:0,j:0,st:0,best:0,b3:0,b5:0},isW=r.win.includes(V.me);
  s.g++;s.pts=(s.pts||0)+me.pts;if(r.draw&&isW){s.d++;s.st=0}else if(isW){s.w++;s.st++;s.best=Math.max(s.best,s.st)}else{s.l++;s.st=0}
@@ -1223,7 +1118,7 @@ function fxF(){const a=prevV&&prevV.f,b=V.f;if(!b)return;
   const i=c.buzz.length-1,lb=c.buzz[i],pb=p.buzz[i];
   if(lb&&pb&&pb.ok==null&&lb.ok!=null){if(lb.ok){SFX.ok();if(lb.pid==V.me)FX.flash='ok'}else{SFX.bad();if(lb.pid==V.me)FX.flash='bad'}}
  }else if(c.ph=='reveal'&&p.ph!='reveal'){if(c.buzz!=null)SFX.buzz();const m=c.res.mine;if(m){setTimeout(m.bad?SFX.bad:m.ok?SFX.ok:SFX.sw,300);FX.flash=m.bad?'bad':m.ok?'ok':''}}}
-// Kartenzustand in den Flaggen-Modi: flache Karte; beim Zuordnen eigene Zuordnungen in Flaggenfarben, in der Auflösung die richtigen Länder
+// Kartenzustand in den Flaggen-Modi: flache Karte; bei „Flaggen zuordnen“ die eigenen Zuordnungen in Flaggenfarben, in der Auflösung die richtigen Länder
 function fGlobe(){const f=V.f,c=f.cur;
  if(GLCTX!=='f'+f.id){GLCTX='f'+f.id;GL.userMode=null;GL.setMode(kartM('flat'));GL.reset()} // neue Partie: Standardansicht, eigene Umschaltung gilt bis Partieende
  GL.found=new Set();GL.miss=new Set();GL.sel=null;GL.colors={};GL.onDrop=null;GL.interactive=false;
@@ -1351,9 +1246,9 @@ function stats(){const ns=Object.keys(ST.pl),f=(o)=>Object.entries(o).map(([k,v]
 <button class="btn ghost" style="margin-top:12px" onclick="if(confirm('Alle Statistiken auf diesem Gerät löschen?')){ST={pl:{},cats:{},modes:{},sizes:{},np:{},diffs:{}};save();render()}">Statistiken löschen</button></div>`}
 function rules(){const D={},ul=a=>`<ul class="rl">${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
  return`${backBtn}<div class="panel" style="margin-top:10px;max-width:760px"><h2>So wird gespielt</h2>
-<h3 style="margin-top:16px">Duell</h3>${ul(['Mehrere Spiele hintereinander (3, 5, 7 oder 10, Standard 5) mit den gewählten Modi – nacheinander oder per Glücksrad.','Spiel 1 zählt 1 Punkt, Spiel 2 zählt 2 Punkte, Spiel n zählt n Punkte. Der Sieger eines Spiels bekommt den ganzen Punktwert, bei Gleichstand im Spiel niemand.','Das Duell endet sofort, wenn einer uneinholbar vorn liegt: Kein anderer kann ihn mit allen noch ausstehenden Punkten erreichen.','Liegen nach dem letzten geplanten Spiel mehrere gleichauf vorn, geht es mit dem nächsten Spiel (n+1 Punkte) weiter.','Zu zweit wie mit 3 bis 8 Spielern. Feste Reihenfolge nach Sitzplatz, wer beginnt, wird ausgelost.'])}
+<h3 style="margin-top:16px">Duell</h3>${ul(['Mehrere Spiele hintereinander (3, 5, 7 oder 10, Standard 5) mit den gewählten Modi, normal mit allen. Vor jedem Spiel wählt das Glücksrad den Modus.','Spiel 1 zählt 1 Punkt, Spiel 2 zählt 2 Punkte, Spiel n zählt n Punkte. Der Sieger eines Spiels bekommt den ganzen Punktwert, bei Gleichstand im Spiel niemand.','Das Duell endet sofort, wenn einer uneinholbar vorn liegt: Kein anderer kann ihn mit allen noch ausstehenden Punkten erreichen.','Liegen nach dem letzten geplanten Spiel mehrere gleichauf vorn, geht es mit dem nächsten Spiel (n+1 Punkte) weiter.','Zu zweit wie mit 3 bis 8 Spielern. Feste Reihenfolge nach Sitzplatz, wer beginnt, wird ausgelost.'])}
 <h3 style="margin-top:16px">Einzelspiel</h3>${ul(['Ein Spielmodus, ein Spiel nach den Regeln des Modus – ohne Duell-Wertung.','Reihenfolge und Luftlinie: mehrere Runden, jede gewonnene Runde 1 Punkt – wer zuerst 3 hat, gewinnt.'])}
-<h3 style="margin-top:16px">Ablauf</h3>${ul(['Vor jedem Spiel: Modus-Kachel (5 s), dann die Regeln (25 s). Wiederholt sich ein Modus, nur die kurze Kachel. Alle drücken ⏭ = sofort los.','Glücksrad: Jeder hat ein Veto; mehr als die Hälfte dagegen = einmal neu drehen.','Zeiten, Buzzer, Karte oder Texteingabe und weitere Regeln lassen sich beim Erstellen unter „Erweiterte Einstellungen“ anpassen.'])}
+<h3 style="margin-top:16px">Ablauf</h3>${ul(['Vor jedem Spiel: Modus-Kachel (5 s), dann die Regeln (25 s). Wiederholt sich ein Modus, nur die kurze Kachel. Alle drücken ⏭ = sofort los.','Glücksrad: Jeder stimmt mit „Spielen“ oder „Veto“ ab (12 s, wer nicht abstimmt, ist einverstanden). Ist mehr als die Hälfte dagegen, dreht das Rad genau ein zweites Mal ohne diesen Modus. Das Ergebnis gilt.','Statt des Rads lässt sich unter „Erweiterte Einstellungen“ auch „Nacheinander“ wählen.','Zeiten, Buzzer, Karte oder Texteingabe und weitere Regeln lassen sich beim Erstellen unter „Erweiterte Einstellungen“ anpassen.'])}
 ${ALLM.map(m=>`<section class="rmode"><h3>${MI[m]} ${esc(ML(m))}</h3><p class="m small" style="margin:4px 0 0">${esc(MODEDESC[m])}</p><div class="rgrid">${ul(ruleList(m,D))}${ruleEx(m)}</div></section>`).join('')}</div>`}
 function prefs(){return`${backBtn}<div class="panel" style="margin-top:10px;max-width:620px"><h2>Einstellungen</h2>
 <label class="chk" style="margin-top:16px"><input type="checkbox" ${PR.snd?'checked':''} onchange="PR.snd=this.checked;save()"> Soundeffekte</label>
@@ -1371,7 +1266,6 @@ setInterval(()=>{if(!V||scr!='room')return;
   if(e){e.textContent=s;e.className='clock'+(s<=3&&c.ph!='reveal'?' low':'')}if(b&&c.tot)b.style.width=Math.min(100,100*r/c.tot)+'%';const e2=$('#fclk2');if(e2)e2.textContent=s;
   if(c.ph!='reveal'&&s<=3&&s>0&&s!=V.lt){V.lt=s;if(c.ans===V.me||(V.f.kind=='zuordnen'))SFX.tick()}return}
  if(V.ph=='reihe'&&V.e&&V.e.rem!=null){const c=V.e,r=Math.max(0,V.edl-Date.now()),s=Math.ceil(r/1000),e=$('#eclk'),b=$('#ebar');if(e){e.textContent=s;e.className='clock'+(r<=10000&&c.ph=='play'?' low':'')}if(b)b.style.width=Math.min(100,100*r/c.tot)+'%';if(c.ph=='play'&&c.active==V.me&&s<=5&&s>0&&s!=V.lt){V.lt=s;SFX.tick()}return}
- if(V.ph=='rank'&&V.k&&V.k.cur&&V.k.cur.rem!=null){const c=V.k.cur,r=Math.max(0,V.kdl-Date.now()),e=$('#kclk'),b=$('#kbar');if(e){e.textContent=Math.ceil(r/1000);e.className='clock'+(r<=10000&&c.ph=='place'?' low':'')}if(b)b.style.width=Math.min(100,100*r/c.tot)+'%';return}
  if(V.ph=='vote'&&V.V&&!V.V.res){const e=$('#vtm');if(e)e.textContent='Noch '+Math.max(0,Math.ceil((V.vdl-Date.now())/1000))+' Sekunden.';return}
  if(V.ph!='game'||!V.g.T||V.g.T.done||!V.g.T.secs)return;const T=V.g.T,r=Math.max(0,V.dl-Date.now()),s=Math.ceil(r/1000),e=$('#tm'),ring=$('#ring');
  if(e){e.textContent=s;e.className='clock'+(s<=10?' low':'')}
