@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: 20er-duell
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz

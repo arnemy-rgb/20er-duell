@@ -1,0 +1,22 @@
+{
+  "name": "20er-duell",
+  "version": "8.3.1",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/data.test.js && node tools/check-country-tips.js && node test/ctips.test.js && node test/match.test.js && node test/select.test.js && node test/skip.test.js && node test/v73.test.js && node test/sim.test.js && node test/fixed.test.js && node test/modes.test.js && node test/flags.test.js && node test/guess.test.js && node test/outline.test.js && node test/duel.test.js && node test/v80.test.js && node test/v81.test.js && node test/v83.test.js && node test/ui.test.js",
+    "test:browser": "python3 test/screens.py && python3 test/screens_umriss.py && python3 test/screens_duel.py && python3 test/screens_rank.py",
+    "build-lists": "node tools/build-lists.js countries.json owid-co2-data.csv",
+    "build-country-tips": "node tools/build-country-tips.js <factbook-repo> <world-countries/countries.json>",
+    "check-country-tips": "node tools/check-country-tips.js",
+    "build-outlines": "node tools/build-outlines.js <world-atlas/countries-10m.json> <world-countries/countries.json> <admin0-Ordner>",
+    "build-cities": "node tools/build-cities.js <node_modules/all-the-cities>"
+  },
+  "dependencies": {
+    "geographiclib-geodesic": "^2.2.0",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

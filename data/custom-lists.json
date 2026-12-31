@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bundeslaender",
+    "n": "Deutsche Bundesländer",
+    "d": 0,
+    "cat": "Eigene Listen",
+    "type": "set",
+    "src": "Grundgesetz (Präambel) / Bundesrat",
+    "y": 2026,
+    "desc": "Alle 16 Länder der Bundesrepublik Deutschland. Diese Datei dient auch als Vorlage für eigene Listen: Einträge brauchen name, optional al (Aliase). Ranglisten zusätzlich \"type\": \"rank\", \"u\" (Einheit) und pro Eintrag \"v\" (Wert).",
+    "items": [
+      {
+        "name": "Baden-Württemberg",
+        "al": [
+          "BW",
+          "Baden Wuerttemberg"
+        ]
+      },
+      {
+        "name": "Bayern",
+        "al": [
+          "Freistaat Bayern",
+          "Bavaria"
+        ]
+      },
+      {
+        "name": "Berlin"
+      },
+      {
+        "name": "Brandenburg"
+      },
+      {
+        "name": "Bremen",
+        "al": [
+          "Freie Hansestadt Bremen"
+        ]
+      },
+      {
+        "name": "Hamburg",
+        "al": [
+          "Freie und Hansestadt Hamburg"
+        ]
+      },
+      {
+        "name": "Hessen"
+      },
+      {
+        "name": "Mecklenburg-Vorpommern",
+        "al": [
+          "MV",
+          "Meckpomm"
+        ]
+      },
+      {
+        "name": "Niedersachsen"
+      },
+      {
+        "name": "Nordrhein-Westfalen",
+        "al": [
+          "NRW"
+        ]
+      },
+      {
+        "name": "Rheinland-Pfalz",
+        "al": [
+          "RLP"
+        ]
+      },
+      {
+        "name": "Saarland"
+      },
+      {
+        "name": "Sachsen",
+        "al": [
+          "Freistaat Sachsen"
+        ]
+      },
+      {
+        "name": "Sachsen-Anhalt"
+      },
+      {
+        "name": "Schleswig-Holstein"
+      },
+      {
+        "name": "Thüringen",
+        "al": [
+          "Freistaat Thüringen"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,4 @@
+Kartendaten: Natural Earth (Public Domain) über world-atlas (ISC).
+Bibliotheken: d3-array, d3-geo (ISC, Mike Bostock), topojson-client (ISC, Mike Bostock).
+Flaggen (Ersatz, falls flagcdn.com nicht erreichbar ist): flag-icons von Panayiotis Lipiridis (MIT), siehe flags/LICENSE-flag-icons.txt.
+Flaggenbilder im Spiel: flagcdn.com (Flagpedia), vom Server geladen und unter zufälligen Kennungen ausgeliefert.
