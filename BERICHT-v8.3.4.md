@@ -13,9 +13,10 @@ Stand: 31. Dezember 2026
 - Zeit je Frage (30/45/60/90 s, Aus) und Spielsieg (3/5/7/10) sind unter „Erweiterte Einstellungen“ änderbar.
 
 ## Prüfstatus der Fragen
-38 berechnet, 83 aus Datensätzen (Projektlisten, CIA World Factbook, NASA), 29 im Web nachgeschlagen, 64 mit
-Nachschlagewerken abgeglichen. **94 sind gängige Richtwerte, die nicht einzeln abgeglichen wurden**; das Spiel zeigt dort
-„Gängiger Richtwert nach …“ statt „Quelle“. Status `s` in `tools/schaetz-fragen.js`.
+38 berechnet, 83 aus Datensätzen (Projektlisten, CIA World Factbook, NASA), 29 im Web nachgeschlagen. Bei 64 ist
+der Wert mit Wikipedia-Auszügen oder offenen Quiz-Sammlungen abgeglichen, nicht bei der genannten Stelle selbst.
+**94 sind nicht einzeln abgeglichen.** Bei diesen beiden Gruppen zeigt das Spiel „Gängiger Wert nach …“ statt „Quelle“.
+Status `n` und `s` in `tools/schaetz-fragen.js`.
 
 ## Nebenbei geändert
 - Glücksrad: Ab acht Feldern steht der Name außen und das Symbol innen, damit lange Namen passen.
@@ -27,6 +28,9 @@ Alle Schritte von `npm test` grün, `screens_schaetzen`, `screens_duel` und `scr
 `screens` und `screens_umriss` meldeten in einzelnen Läufen einen Fehler (Karte in der Auflösung noch nicht da bzw.
 Umriss schon angezeichnet). Ursache sind feste Wartezeiten der Tests: Die Karte lädt in „Flaggen raten“ in v8.3.3 und v8.3.4 gleich schnell
 (0,6 bis 2,1 s), der Umriss-Test schwankt auch mit v8.3.3. Der Kartentest wartet jetzt auf die Karte.
+
+Live geprüft (31.12.2026): komplette Partie „Schätzen“ zu dritt über die öffentliche Adresse, acht Modi auf dem Rad,
+keine Lösung und keine fremden Tipps vor der Auflösung im Datenstrom.
 
 ## Offen
 - Auf einem echten iPhone nicht getestet, nur in Handygröße im Browser.

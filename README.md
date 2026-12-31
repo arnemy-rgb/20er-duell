@@ -77,8 +77,9 @@ Eine Datei vergibt alle Punkte des Duells; die Spielmodi melden nur den Sieger e
 - **Fragenauswahl:** zufällig, im selben Raum erst dann doppelt, wenn alle dran waren; nie zweimal hintereinander derselbe
   Bereich.
 - **Fragen pflegen:** `tools/schaetz-fragen.js` bearbeiten, dann `npm run build-schaetzen`. Jede Frage hat Wert, Einheit,
-  Erklärung, Quelle, Stand und Prüfstatus (`p`): `r` berechnet, `d` aus Datensatz, `w` im Web nachgeschlagen, `n` mit
-  Nachschlagewerk abgeglichen, `s` gängiger Richtwert, nicht einzeln abgeglichen (im Spiel als „Gängiger Richtwert“).
+  Erklärung, Quelle, Stand und Prüfstatus (`p`): `r` berechnet, `d` aus Datensatz, `w` im Web nachgeschlagen, `n` Wert mit
+  Wikipedia-Auszügen oder Quiz-Sammlungen abgeglichen (nicht bei der genannten Stelle selbst), `s` nicht einzeln
+  abgeglichen. Bei `n` und `s` steht im Spiel „Gängiger Wert nach …“ statt „Quelle“.
 
 ## Ablauf eines Duells
 - **Glücksrad (Standard):** Vor jedem Spiel lost der Server gleichverteilt einen der gewählten Modi; das Rad läuft bei
