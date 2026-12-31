@@ -24,7 +24,7 @@ try:
         M.goto(f'http://localhost:{PORT}/'); M.wait_for_selector('button.art'); shot(M, '68-hauptmenue-mobile')
         if not M.query_selector('button.art:has-text("Duell")') or not M.query_selector('button.art:has-text("Einzelspiel")'): errors.append('Hauptmenü: Duell oder Einzelspiel fehlt')
         M.tap('button.art:has-text("Duell")'); M.wait_for_selector('.mcards')
-        for m in ['Flaggen raten', 'Reihenfolge', 'Luftlinie']: M.tap(f'.mcd:has-text("{m}")'); M.wait_for_timeout(150)
+        for m in ['Weißt du sie alle?', 'Flaggen zuordnen', 'Länder raten', 'Länderumrisse']: M.tap(f'.mcd:has(b:text-is("{m}"))'); M.wait_for_timeout(150)
         M.screenshot(path=os.path.join(OUT, '68-auswahl-duell-mobile-full.png'), full_page=True)
         M.tap('.advbtn'); M.wait_for_selector('.advp'); M.wait_for_timeout(200)
         t = ' | '.join(M.eval_on_selector_all('.advp h4, .advp .advl b', 'es => es.map(e => e.innerText)'))
@@ -40,15 +40,17 @@ try:
         shot(M, '68-auswahl-einzelspiel-mobile')
         A.goto(f'http://localhost:{PORT}/'); A.click('button.art:has-text("Duell")'); A.wait_for_selector('.mcards'); A.fill('#nm', 'Arne')
         # nur die beiden Länder-Modi (schnell durchspielbar), erweiterte Einstellungen: Glücksrad, 3 Spiele
-        for m in ['Länder raten', 'Länderumrisse']: A.click(f'.mcd:has-text("{m}")'); A.wait_for_timeout(150)
+        if len(A.query_selector_all('.mcd.on')) != 7: errors.append('Auswahlmenü: nicht alle sieben Modi vorgewählt')
+        for m in ['Weißt du sie alle?', 'Reihenfolge', 'Luftlinie', 'Flaggen raten', 'Flaggen zuordnen']: A.click(f'.mcd:has(b:text-is("{m}"))'); A.wait_for_timeout(150)
         if A.query_selector('.advp'): errors.append('Auswahlmenü: erweiterte Einstellungen ungefragt offen')
         shot(A, '69-auswahl-duell-desktop')
         A.click('.advbtn'); A.wait_for_selector('.advp')
-        A.click('.advp button:has-text("Glücksrad")'); A.wait_for_timeout(250); A.click('.advp button[onclick="st(\'dr\',3)"], .advp button[onclick="dset(\'dr\',3)"]'); A.wait_for_timeout(250)
+        if not A.query_selector('.advp button.on:has-text("Glücksrad")'): errors.append('Auswahlmenü: Glücksrad ist nicht Standard')
+        A.click('.advp button[onclick="st(\'dr\',3)"], .advp button[onclick="dset(\'dr\',3)"]'); A.wait_for_timeout(250)
         shot(A, '69-auswahl-erweitert-desktop')
         A.click('.advbtn'); A.wait_for_timeout(200)
         if A.query_selector('.advp'): errors.append('Auswahlmenü: erweiterte Einstellungen lassen sich nicht schließen')
-        if '2 geändert' not in A.inner_text('.advbtn'): errors.append('Auswahlmenü: geänderte Einstellungen nicht gezählt (' + A.inner_text('.advbtn') + ')')
+        if '1 geändert' not in A.inner_text('.advbtn'): errors.append('Auswahlmenü: geänderte Einstellungen nicht gezählt (' + A.inner_text('.advbtn') + ')')
         A.click('.advbtn'); A.wait_for_selector('.advp')
         if not A.query_selector('.advp button.on:has-text("Glücksrad")') or not A.query_selector('.advp button.on[onclick="dset(\'dr\',3)"]'): errors.append('Auswahlmenü: Änderungen nach erneutem Öffnen verloren')
         A.wait_for_selector('.btn.go.big:not([disabled])'); A.click('button:has-text("Duell erstellen")')
@@ -61,7 +63,7 @@ try:
         if '3 Spiele' not in A.inner_text('.ptype') or 'Mehrspieler' not in A.inner_text('.ptype'): errors.append('Lobby: Spielanzahl oder Spieltyp fehlt')
         for pg in (T, M):
             t = pg.inner_text('.chg') if pg.query_selector('.chg') else ''
-            if 'Glücksrad' not in t or 'Spiele im Duell: 3' not in t: errors.append('Lobby: geänderte Einstellungen beim Mitspieler nicht sichtbar (' + t + ')')
+            if 'Spiele im Duell: 3' not in t: errors.append('Lobby: geänderte Einstellungen beim Mitspieler nicht sichtbar (' + t + ')')
             if pg.query_selector('.advp'): errors.append('Lobby Mitspieler: erweiterte Einstellungen ungefragt offen')
         M.click('.advbtn'); M.wait_for_selector('.advp'); M.wait_for_timeout(200)
         if not M.query_selector('.advp button.on:has-text("Glücksrad")[disabled]'): errors.append('Lobby Mitspieler: Einstellungen nicht synchron oder nicht schreibgeschützt')
@@ -75,7 +77,7 @@ try:
         first = A.inner_text('.wbox .sol')
         for k, pg in pages.items(): shot(pg, f'72-veto-{k}')
         # zwei von drei Spielern legen Veto ein → genau ein zweites Drehen
-        A.click('button:has-text("Veto")'); M.click('button:has-text("Veto")'); T.click('button:has-text("Spielen")')
+        T.click('button:has-text("Spielen")'); A.click('button:has-text("Veto")'); M.click('button:has-text("Veto")')  # mit dem zweiten Veto steht das Ergebnis fest
         A.wait_for_function("() => document.body.innerText.includes('dreht ein letztes Mal')", timeout=5000)
         A.wait_for_timeout(1200); shot(A, '73-zweites-drehen-desktop')
         A.wait_for_function("() => document.body.innerText.includes('verbindlich')", timeout=9000); A.wait_for_timeout(300)
@@ -123,7 +125,7 @@ try:
         for pg in pages.values(): pg.click('.duelbar button:has-text("Weiter")')
         for rnd, winner in ((2, M), (3, A)):
             A.wait_for_selector('button:has-text("Veto")', timeout=12000)
-            for pg in pages.values(): pg.click('button:has-text("Spielen")')
+            for pg in (A, T): pg.click('button:has-text("Spielen")')  # zwei von drei dafür: ein Veto ist nicht mehr möglich, die Abstimmung endet
             A.wait_for_selector('.intro .mcard', timeout=10000)
             if f'Spiel {rnd}' not in A.inner_text('.intro') or f'{rnd} Punkte' not in A.inner_text('.intro'): errors.append(f'Kachel Spiel {rnd}: Spielnummer oder Punktwert falsch')
             for pg in pages.values(): pg.click('.intro button.skip')

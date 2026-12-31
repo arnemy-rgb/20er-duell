@@ -1,4 +1,4 @@
-# Browser-Test: „Zuordnen“ (vollständige Auswahlliste, Desktop Drag-and-drop/Klick, Handy Antippen, Filter),
+# Browser-Test: Vorauswahl aller Modi,
 # „Luftlinie“ im Duell (abwechselnd einordnen, nur Städtepaare ohne Entfernungen, Fehler entscheidet, Verlängerung,
 # Punktwert je Spiel), Regelkarten mit festen Beispielen und „Weißt du sie alle?“ – mit zwei echten Clients
 # (Desktop 1366 px, Handy 390 px).
@@ -32,100 +32,31 @@ try:
         # ---------- Regelseite: feste Beispiele ----------
         A.goto(f'http://localhost:{PORT}/'); A.click('button:has-text("So wird gespielt")'); A.wait_for_selector('.rmode')
         ex = A.query_selector_all('.rmode .ex')
-        if len(ex) != 8: errors.append(f'Regelseite: {len(ex)} statt 8 Beispiele')
+        if len(ex) != 7: errors.append(f'Regelseite: {len(ex)} statt 7 Beispiele')
         t1 = A.inner_text('.panel')
         A.click('button:has-text("Zurück")'); A.click('button:has-text("So wird gespielt")'); A.wait_for_selector('.rmode')
         if A.inner_text('.panel') != t1: errors.append('Regelseite: Beispiele ändern sich beim erneuten Öffnen')
         if 'Weißt du sie alle?' not in t1 or 'Aufzählen' in t1: errors.append('Regelseite: alter Modusname')
         A.wait_for_timeout(700); A.evaluate("window.scrollTo(0, document.querySelectorAll('.rmode')[2].offsetTop - 20)"); A.wait_for_timeout(200); shot(A, '90-regeln-beispiele-desktop')
         M.goto(f'http://localhost:{PORT}/'); M.click('button:has-text("So wird gespielt")'); M.wait_for_selector('.rmode'); M.wait_for_timeout(200)
-        M.evaluate("window.scrollTo(0, document.querySelectorAll('.rmode')[3].offsetTop - 10)"); shot(M, '90-regeln-luftlinie-mobile')
+        M.evaluate("window.scrollTo(0, document.querySelectorAll('.rmode')[2].offsetTop - 10)"); shot(M, '90-regeln-luftlinie-mobile')
         no_hscroll(M, 'mobile', 'Regelseite')
         # ---------- Raum ----------
         A.goto(f'http://localhost:{PORT}/'); A.click('button.art:has-text("Duell")'); A.wait_for_selector('.mcards'); A.fill('#nm', 'Arne')
-        A.click('.mcd:has-text("Zuordnen")'); A.wait_for_selector('.btn.go.big:not([disabled])'); A.click('button:has-text("Duell erstellen")')
+        if len(A.query_selector_all('.mcd.on')) != 7: errors.append('Auswahlmenü: nicht alle sieben Modi vorgewählt')
+        for m in A.eval_on_selector_all('.mcd', 'es => es.map(e => e.querySelector("b").innerText)'):
+            if m == 'Zuordnen': errors.append('Auswahlmenü: „Zuordnen“ noch da')
+            if m != 'Luftlinie': A.click(f'.mcd:has(b:text-is("{m}"))'); A.wait_for_timeout(120)
+        A.wait_for_timeout(500)
+        A.wait_for_selector('.btn.go.big:not([disabled])'); A.click('button:has-text("Duell erstellen")')
         A.wait_for_selector('.code'); code = A.inner_text('.code').strip()
         M.goto(f'http://localhost:{PORT}/?room={code}'); M.fill('#nm', 'Thuy'); M.click('button:has-text("Beitreten")'); M.wait_for_selector('.code')
         txt = A.inner_text('body')
         if 'Weißt du sie alle?' not in txt or 'Aufzählen' in txt: errors.append('Lobby: „Weißt du sie alle?“ fehlt oder „Aufzählen“ noch sichtbar')
-        for m in ('Zuordnen', 'Luftlinie'):
+        for m in ('Flaggen zuordnen', 'Luftlinie'):
             if not A.query_selector(f'.mcd:has-text("{m}")'): errors.append(f'Lobby: Modus {m} fehlt')
-        # ---------- Zuordnen ----------
-        A.click('.advbtn'); A.wait_for_selector('.advp')
-        A.select_option('select[aria-label="Liste"]', 'tourismus'); A.wait_for_timeout(150)
-        A.click('.advp button:has-text("Top 20")'); A.wait_for_timeout(150)
-        shot(A, '91-lobby-zuordnen-desktop')
-        if A.query_selector('.advp button:has-text("Auf der Karte")'): errors.append('Lobby Zuordnen: Antwortart sichtbar, obwohl nicht nötig')
-        if not M.query_selector('.mcd.on:has-text("Zuordnen")'): errors.append('Lobby: Modus beim Mitspieler nicht synchron')
-        A.click('button:has-text("Duell starten")')
-        for pg in (A, M): pg.wait_for_selector('.intro .mcard', timeout=8000)
-        A.wait_for_timeout(500); A.evaluate("document.getElementById('mcard').classList.add('flip')"); A.wait_for_timeout(900); shot(A, '92-kachel-zuordnen-regeln-desktop')
-        if not A.query_selector('.mc-back .ex'): errors.append('Kachel Zuordnen: Beispiel fehlt auf der Rückseite')
-        for pg in (A, M): click_sel(pg, '.intro button.skip')
-        for pg in (A, M): pg.wait_for_selector('.optlist .opt', timeout=10000)
-        A.wait_for_timeout(300)
-        for pg, k in ((A, 'desktop'), (M, 'mobile')): shot(pg, f'93-zuordnen-start-{k}')
-        opts = [e.inner_text().strip() for e in A.query_selector_all('.optlist .opt .on-n')]
-        if len(opts) != 20 or len(set(opts)) != 20: errors.append(f'Auswahlliste: {len(opts)} Einträge statt 20 (oder Dubletten)')
-        if opts != sorted(opts, key=lambda s: s.lower().replace('ä', 'a').replace('ö', 'o').replace('ü', 'u')): errors.append('Auswahlliste nicht alphabetisch')
-        if opts != [e.inner_text().strip() for e in M.query_selector_all('.optlist .opt .on-n')]: errors.append('Auswahlliste bei beiden nicht gleich')
-        if len(A.query_selector_all('.kslot')) != 5: errors.append('Nicht 5 Plätze je Runde')
-        # Desktop: zwei Einträge per Drag-and-drop, dann per Klick in die freien Plätze
-        A.drag_and_drop('.optlist .opt >> nth=0', '.kslot >> nth=0'); A.wait_for_timeout(250)
-        A.drag_and_drop('.optlist .opt >> nth=1', '.kslot >> nth=1'); A.wait_for_timeout(250)
-        if len(A.query_selector_all('.kslot.full')) != 2: errors.append(f'Drag-and-drop: {len(A.query_selector_all(".kslot.full"))} statt 2 Plätze belegt')
-        if not A.query_selector('button:has-text("Fertig")[disabled]'): errors.append('„Fertig“ schon vor vollständiger Zuordnung aktiv')
-        for s in range(3):
-            A.click('.optlist .opt:not(.used):not(.solved) >> nth=0'); A.wait_for_timeout(200)
-        if len(A.query_selector_all('.kslot.full')) != 5: errors.append('Auswahl aus der Liste füllt die freien Plätze nicht')
-        if len(A.query_selector_all('.optlist .opt')) != 20 or len(A.query_selector_all('.optlist .opt.used')) != 5: errors.append('Auswahlliste nicht vollständig (belegte Einträge müssen sichtbar bleiben)')
-        shot(A, '94-zuordnen-voll-desktop')
-        # Ändern: Platz 1 antippen, dann einen belegten Eintrag wählen → er wandert (kein Eintrag doppelt)
-        a1 = A.inner_text('.kslot >> nth=1 >> .knm')
-        A.click('.kslot >> nth=0'); A.wait_for_timeout(150); A.click(f'.optlist .opt:has-text("{a1}")'); A.wait_for_timeout(300)
-        if A.inner_text('.kslot >> nth=0 >> .knm') != a1: errors.append('Wählen eines belegten Eintrags für einen anderen Platz funktioniert nicht')
-        if len(set(e.inner_text() for e in A.query_selector_all('.kslot .knm:not(.free)'))) != len(A.query_selector_all('.kslot .knm:not(.free)')): errors.append('Ein Eintrag liegt doppelt')
-        while len(A.query_selector_all('.kslot.full')) < 5:
-            A.click('.optlist .opt:not(.used):not(.solved) >> nth=0'); A.wait_for_timeout(200)
-        # Handy: Filter und Antippen
-        M.fill('#optq', 'ien'); M.wait_for_timeout(250)
-        vis = [e for e in M.query_selector_all('.optlist .opt') if e.is_visible()]
-        if not vis or len(vis) >= 20: errors.append(f'Filter der Auswahlliste wirkt nicht ({len(vis)} sichtbar)')
-        shot(M, '95-zuordnen-filter-mobile')
-        vis[0].tap(); M.wait_for_timeout(250)
-        if M.input_value('#optq') != '': errors.append('Filter bleibt nach der Auswahl stehen')
-        for s in range(4):
-            M.tap('.optlist .opt:not(.used):not(.solved) >> nth=0'); M.wait_for_timeout(250)
-        if len(M.query_selector_all('.kslot.full')) != 5: errors.append('Handy: Zuordnung per Antippen unvollständig')
-        M.screenshot(path=os.path.join(OUT, '95-zuordnen-voll-mobile-full.png'), full_page=True)
-        no_hscroll(M, 'mobile', 'Zuordnen')
-        if '5/5' not in A.inner_text('.pult-front'): errors.append('Fortschritt des Mitspielers nicht sichtbar')
-        A.click('button:has-text("Fertig")'); A.wait_for_timeout(300)
-        if M.query_selector('.kslot.ok, .kslot.bad'): errors.append('Auflösung vor dem Fertig aller Spieler')
-        M.tap('button:has-text("Fertig")'); A.wait_for_selector('.kslot.rev', timeout=4000); A.wait_for_timeout(400)
-        for pg, k in ((A, 'desktop'), (M, 'mobile')): shot(pg, f'96-zuordnen-aufloesung-{k}')
-        if len(A.query_selector_all('.kslot.ok, .kslot.bad')) != 5: errors.append('Auflösung zeigt nicht ✓/✗ je Platz')
-        for r in range(3):
-            for pg in (A, M): click_sel(pg, 'button:has-text("Bereit"):not([disabled])')
-            A.wait_for_selector('.optlist .opt', timeout=6000); M.wait_for_selector('.optlist .opt', timeout=6000); A.wait_for_timeout(200)
-            if r == 0:
-                solved = A.query_selector_all('.optlist .opt.solved')
-                if len(solved) != 5 or 'Platz' not in solved[0].inner_text(): errors.append(f'Runde 2: {len(solved)} statt 5 vergebene Einträge mit Platz')
-                if A.query_selector('.optlist .opt.solved:not([disabled])'): errors.append('Vergebene Einträge sind noch wählbar')
-                shot(A, '97-zuordnen-runde2-desktop')
-            for pg in (A, M):
-                while len(pg.query_selector_all('.kslot.full')) < 5:
-                    pg.click('.optlist .opt:not(.used):not(.solved) >> nth=0'); pg.wait_for_timeout(120)
-                pg.click('button:has-text("Fertig")')
-            A.wait_for_selector('.kslot.rev', timeout=4000); A.wait_for_timeout(300)
-        for pg in (A, M): click_sel(pg, 'button:has-text("Bereit"):not([disabled])')
-        A.wait_for_selector('.winner', timeout=6000); A.wait_for_timeout(600)
-        for pg, k in ((A, 'desktop'), (M, 'mobile')): shot(pg, f'98-zuordnen-ergebnis-{k}')
-        if 'Punkte im Spiel' not in A.inner_text('body') or len(A.query_selector_all('.zrank .rw')) != 20: errors.append('Ergebnis ohne Punkte oder komplette Rangliste')
-        if 'bekommt 1 Punkt' not in A.inner_text('.duelbar') and 'keine Punkte' not in A.inner_text('.duelbar'): errors.append('Zwischenstand: Punkt von Spiel 1 fehlt')
         # ---------- Luftlinie im Duell: abwechselnd, nur Städtepaare ----------
-        A.click('button:has-text("Zur Lobby")'); A.wait_for_selector('.code')
-        A.click('.mcd:has-text("Zuordnen")'); A.wait_for_timeout(200); A.click('.mcd:has-text("Luftlinie")'); A.wait_for_timeout(250)
+        if not M.query_selector('.mcd.on:has-text("Luftlinie")'): errors.append('Lobby: Modus beim Mitspieler nicht synchron')
         shot(A, '100-lobby-luftlinie-desktop')
         A.click('button:has-text("Duell starten")')
         for pg in (A, M): pg.wait_for_selector('.intro .mcard', timeout=8000)
@@ -196,6 +127,7 @@ try:
         A.click('.gtop button:has-text("Beenden")'); A.wait_for_selector('.code', timeout=5000)
         # ---------- „Weißt du sie alle?“: Spielansicht ----------
         A.click('.mcd:has-text("Luftlinie")'); A.wait_for_timeout(200); A.click('.mcd:has-text("Weißt du sie alle?")'); A.wait_for_timeout(250)
+        A.click('.advbtn'); A.wait_for_selector('.advp')
         A.select_option('select[aria-label="Liste"]', 'nordostsee'); A.wait_for_timeout(150)
         if A.query_selector("button[onclick*=\"st('n'\"]"): errors.append('Lobby: Einstellung „Einträge“ noch sichtbar')
         A.click('button:has-text("Duell starten")')

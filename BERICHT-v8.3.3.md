@@ -9,3 +9,11 @@ Grundlage: die online gespielte Version (v8.3.2, Zweig von v8.3). Stand: 31.12.2
 - **„Zuordnen“** ist vollständig entfernt (Server, Oberfläche, Einstellungen, Regeln, Tests). „Flaggen zuordnen“ bleibt.
 - Ein nicht spielbarer Modus sperrt den Start mit Begründung, statt still vom Rad zu fallen (wie v8.6).
 - Hosting (v8.3.1/v8.3.2): fehlerhafte Adressen beenden den Server nicht mehr, `/healthz`, offene Handys halten ihn wach.
+
+## Betrieb
+- Online: https://20er-duell.ample.run (Ample Computer, Gratis-Plan). Code: https://github.com/arnemy-rgb/20er-duell
+- Neue Versionen werden von Hand eingespielt. Dabei endet eine laufende Partie, vorher prüfen, ob jemand spielt.
+
+## Tests
+- Alle Server-Tests und die vier Browser-Tests grün (31.12.2026). Rad, Veto und zweites Drehen auch über die öffentliche
+  Adresse mit drei Spielern geprüft. Nicht geprüft: echtes iPhone.
