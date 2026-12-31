@@ -25,7 +25,7 @@ Nachschlagewerken abgeglichen. **94 sind gängige Richtwerte, die nicht einzeln 
 mit Handy, Tablet und Desktop, auch mit offener Handytastatur).
 Alle Schritte von `npm test` grün, `screens_schaetzen`, `screens_duel` und `screens_rank` ohne Fehler.
 `screens` und `screens_umriss` meldeten in einzelnen Läufen einen Fehler (Karte in der Auflösung noch nicht da bzw.
-Umriss schon angezeichnet). Ursache sind feste Wartezeiten der Tests: Die Karte lädt in v8.3.3 und v8.3.4 gleich schnell
+Umriss schon angezeichnet). Ursache sind feste Wartezeiten der Tests: Die Karte lädt in „Flaggen raten“ in v8.3.3 und v8.3.4 gleich schnell
 (0,6 bis 2,1 s), der Umriss-Test schwankt auch mit v8.3.3. Der Kartentest wartet jetzt auf die Karte.
 
 ## Offen
