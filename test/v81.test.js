@@ -220,9 +220,9 @@ const plain = h => h.replace(/<[^>]+>/g, ' ');
 
   section('Regelkarten: feste Beispiele ohne Spieldaten');
   {
-    const modes = ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse'];
+    const modes = ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse', 'Schaetzen'];
     const ex = modes.map(m => ctx.__ex(m));
-    ok(ex.every(h => h && /Beispiel/.test(h) && /erfunden/.test(h)), 'Jeder der 7 Modi hat ein Beispiel, als „Beispiel – erfunden“ markiert');
+    ok(ex.every(h => h && /Beispiel/.test(h) && /erfunden/.test(h)), 'Jeder der 8 Modi hat ein Beispiel, als „Beispiel – erfunden“ markiert');
     ok(modes.every((m, i) => ctx.__ex(m) === ex[i] && ctx.__ex(m) === ctx.__ex(m)), 'Beispiele sind fest (bei jedem Aufruf gleich)');
     ok(/Städte A bis E/.test(ex[2]) && !/\d km/.test(ex[2]), 'Luftlinie: erfundene Städte, nur Städtepaare (keine Entfernungen)');
     // kein Beispiel darf echte Spieldaten enthalten: Ländernamen, Städte der Datenbank, Listennamen, Listeneinträge

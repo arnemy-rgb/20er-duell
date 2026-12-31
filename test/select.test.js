@@ -72,7 +72,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const gone = ['Speed', 'Survival', 'Blindflug'];
     A.tx({ t: 'set', k: 'mode', v: 'Zuordnen' }); A.tx({ t: 'set', k: 'dm', v: ['Aufzaehlen', 'Zuordnen'] }); await sl(60);
     ok(R.S.dm.join() === 'Aufzaehlen' && !/🧩/.test(A.html()) && R.S.zn === undefined && R.S.zzt === undefined, '„Zuordnen“ gibt es nicht mehr: Server lehnt den Modus ab, keine Karte, keine Einstellungen');
-    ok(ALLMODES.length === 7 && !ALLMODES.includes('Zuordnen') && !gone.some(m => ALLMODES.includes(m)), 'Modusliste ohne Speed, Survival, Blindflug: ' + ALLMODES.join(', '));
+    ok(ALLMODES.length === 8 && !ALLMODES.includes('Zuordnen') && !gone.some(m => ALLMODES.includes(m)), 'Modusliste ohne Speed, Survival, Blindflug: ' + ALLMODES.join(', '));
     for (const m of gone) { A.tx({ t: 'set', k: 'mode', v: m }); }
     const dm0 = R.S.dm.slice();
     A.tx({ t: 'set', k: 'dm', v: ['Aufzaehlen', 'Speed'] }); A.tx({ t: 'set', k: 'rot', v: true }); A.tx({ t: 'set', k: 'zt', v: 45000 });
@@ -186,7 +186,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   section('Duell: Spielmodi beliebig oft an- und abwählen, Reihenfolge der Auswahl, Glücksrad');
   {
     A.click(`st('art','duell')`); await synced(S => S.art === 'duell');
-    ok(ALLMODES.every(m => A.pressed(card(m)) && B.pressed(card(m))) && R.S.dw === 'rad' && /Alle Modi sind dabei/.test(A.html()) && /Duell mit Glücksrad starten/.test(A.html()), 'Duell: alle sieben Modi sind von Anfang an gewählt, das Glücksrad ist eingestellt');
+    ok(ALLMODES.every(m => A.pressed(card(m)) && B.pressed(card(m))) && R.S.dw === 'rad' && /Alle Modi sind dabei/.test(A.html()) && /Duell mit Glücksrad starten/.test(A.html()), 'Duell: alle acht Modi sind von Anfang an gewählt, das Glücksrad ist eingestellt');
     let model = R.S.dm.slice(), bad = 0, lock = 0;
     for (let i = 0; i < 40; i++) {
       const m = ALLMODES[(i * 5 + (i >> 1)) % ALLMODES.length];
@@ -201,7 +201,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     for (const m of R.S.dm.slice()) { A.click(card(m)); await synced(S => !S.dm.includes(m)); }
     for (const m of ['Flaggenraten', 'Reihenfolge', 'Laenderraten']) { A.click(card(m)); await synced(S => S.dm.includes(m)); }
     const num = m => (A.html().match(new RegExp(`onclick="ltog\\('${m}'\\)"[\\s\\S]*?class="mcn"[^>]*>(\\d*)<`)) || [])[1];
-    ok(num('Flaggenraten') === '' && /3 von 7 Modi sind dabei/.test(B.html()) && /einen dieser 3 Modi, Veto/.test(B.html()), 'Mit Glücksrad: Haken statt Nummern, Hinweis auf 3 von 7 Modi');
+    ok(num('Flaggenraten') === '' && /3 von 8 Modi sind dabei/.test(B.html()) && /einen dieser 3 Modi, Veto/.test(B.html()), 'Mit Glücksrad: Haken statt Nummern, Hinweis auf 3 von 8 Modi');
     A.click(seg('dw', 'folge')); await synced(S => S.dw === 'folge');
     ok(num('Flaggenraten') === '1' && num('Reihenfolge') === '2' && num('Laenderraten') === '3' && /Ablauf: <b>1<\/b> Flaggen raten → <b>2<\/b> Reihenfolge → <b>3<\/b> Länder raten/.test(B.html()), 'Nummern in Auswahlreihenfolge, Ablauf beim Mitspieler sichtbar');
     A.click(seg('dw', 'rad')); await synced(S => S.dw === 'rad'); ok(B.pressed(seg('dw', 'rad')) && /Glücksrad/.test(B.html()), 'Glücksrad wählbar und synchron');
@@ -221,7 +221,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const C = client({ d20draft: JSON.stringify({ art: 'duell', dm: { duell: ['Zuordnen'], einzel: ['Zuordnen'] }, S: { dw: 'folge', zn: 10, frt: 20 } }) });
     const dcard = m => `dtog('${m}')`;
     C.run("newGame('duell')");
-    ok(ALLMODES.every(m => C.pressed(dcard(m)) === true) && !/🧩|Zuordnen\b(?!<\/b><span>Mehrere)/.test(C.html().replace(/Flaggen zuordnen/g, '')), 'Alter Entwurf mit „Zuordnen“ und „Nacheinander“: alle sieben Modi gewählt, „Zuordnen“ ist weg');
+    ok(ALLMODES.every(m => C.pressed(dcard(m)) === true) && !/🧩|Zuordnen\b(?!<\/b><span>Mehrere)/.test(C.html().replace(/Flaggen zuordnen/g, '')), 'Alter Entwurf mit „Zuordnen“ und „Nacheinander“: alle acht Modi gewählt, „Zuordnen“ ist weg');
     ok(C.run("dS().dw") === 'rad' && C.run('dS().frt') === 20 && /🎡 Glücksrad/.test(C.html()), 'Glücksrad ist eingestellt, andere geänderte Werte bleiben');
     C.click(dcard('Luftlinie')); ok(C.pressed(dcard('Luftlinie')) === false && C.pressed(dcard('Reihenfolge')) === true, 'Einzelne Modi lassen sich abwählen');
     C.run("dart('einzel')"); C.run("dart('duell')"); ok(C.pressed(dcard('Luftlinie')) === false, 'Umschalten auf Einzelspiel und zurück ändert die Auswahl nicht');

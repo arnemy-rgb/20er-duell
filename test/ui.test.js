@@ -207,7 +207,7 @@ async function fresh(A, set) {
   { process.env.D20_META_SCALE = '1'; } // (wirkt erst nach Neustart; Regeln werden hier nur gerendert)
   tx(A, { t: 'start' }); await until(() => A.st.ph === 'rules' || A.st.ph === 'flag');
   if (A.st.ph === 'rules') out.push(['Einzelspiel Regeln', A.st]);
-  for (const m of ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse']) {
+  for (const m of ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse', 'Schaetzen']) {
     const w = JSON.parse(JSON.stringify(A.st)); w.ph = 'rules'; const rot = m === 'Reihenfolge' || m === 'Luftlinie'; w.P = w.P || { typ: 'duell', games: 5, order: [0, 1], pts: { 0: 0, 1: 1 }, rk: [], next: { no: 2, w: 2 } }; w.R = { id: 'r' + m, intro: 5000, no: 2, w: 2, games: 5, art: m === 'Aufzaehlen' ? 'einzel' : 'duell', rad: m === 'Luftlinie', short: m === 'Laenderraten', mode: m, list: m === 'Aufzaehlen' || m === 'Zuordnen' ? { n: 'Testliste', lbl: 'Top 20', d: 1, type: 'rank' } : null, rot, first: rot ? 1 : null, rem: 20000, tot: 30000, ready: [0] }; out.push(['Regeln ' + m, w]);
   }
   tx(A, { t: 'tolobby' }); await until(() => A.st.ph === 'lobby');

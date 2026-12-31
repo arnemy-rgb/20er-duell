@@ -32,7 +32,7 @@ try:
         # ---------- Regelseite: feste Beispiele ----------
         A.goto(f'http://localhost:{PORT}/'); A.click('button:has-text("So wird gespielt")'); A.wait_for_selector('.rmode')
         ex = A.query_selector_all('.rmode .ex')
-        if len(ex) != 7: errors.append(f'Regelseite: {len(ex)} statt 7 Beispiele')
+        if len(ex) != 8: errors.append(f'Regelseite: {len(ex)} statt 8 Beispiele')
         t1 = A.inner_text('.panel')
         A.click('button:has-text("Zurück")'); A.click('button:has-text("So wird gespielt")'); A.wait_for_selector('.rmode')
         if A.inner_text('.panel') != t1: errors.append('Regelseite: Beispiele ändern sich beim erneuten Öffnen')
@@ -43,7 +43,7 @@ try:
         no_hscroll(M, 'mobile', 'Regelseite')
         # ---------- Raum ----------
         A.goto(f'http://localhost:{PORT}/'); A.click('button.art:has-text("Duell")'); A.wait_for_selector('.mcards'); A.fill('#nm', 'Arne')
-        if len(A.query_selector_all('.mcd.on')) != 7: errors.append('Auswahlmenü: nicht alle sieben Modi vorgewählt')
+        if len(A.query_selector_all('.mcd.on')) != 8: errors.append('Auswahlmenü: nicht alle acht Modi vorgewählt')
         for m in A.eval_on_selector_all('.mcd', 'es => es.map(e => e.querySelector("b").innerText)'):
             if m == 'Zuordnen': errors.append('Auswahlmenü: „Zuordnen“ noch da')
             if m != 'Luftlinie': A.click(f'.mcd:has(b:text-is("{m}"))'); A.wait_for_timeout(120)

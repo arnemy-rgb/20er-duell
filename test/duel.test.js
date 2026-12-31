@@ -58,9 +58,9 @@ async function pass(R, ws) { // Glücksrad ohne Veto, Regeln sofort bestätigen
   section('Lobby: Duell mit Glücksrad, Modusauswahl');
   {
     const { ws, R } = await lobby(2, {}); // ohne jede Einstellung
-    ok(ws[0].st.S.art === 'duell' && ws[0].st.S.dw === 'rad' && ws[0].st.S.dm.join() === ALLMODES.join() && ALLMODES.length === 7 && !ws[0].st.warn && ws[0].st.S.dr === 5 && ws[0].st.S.bo === undefined, 'Duell mit Glücksrad: alle sieben Modi, 5 Spiele (Standard), kein „Best of“');
+    ok(ws[0].st.S.art === 'duell' && ws[0].st.S.dw === 'rad' && ws[0].st.S.dm.join() === ALLMODES.join() && ALLMODES.length === 8 && !ws[0].st.warn && ws[0].st.S.dr === 5 && ws[0].st.S.bo === undefined, 'Duell mit Glücksrad: alle sieben Modi, 5 Spiele (Standard), kein „Best of“');
     tx(ws[0], { t: 'set', k: 'dw', v: 'folge' }); tx(ws[0], { t: 'set', k: 'art', v: 'rad' }); await until(() => ws[0].st.S.dw === 'rad'); ok(ws[0].st.S.art === 'duell', 'Alter Name „rad“ wird als Duell mit Glücksrad verstanden');
-    ok(Object.keys(ws[0].st.mw).length === 0, 'Alle sieben Spielmodi sind spielbar');
+    ok(Object.keys(ws[0].st.mw).length === 0, 'Alle acht Spielmodi sind spielbar');
     tx(ws[0], { t: 'set', k: 'dm', v: ['Laenderraten'] }); await until(() => ws[0].st.S.dm.length === 1);
     ok(ws[0].st.S.dw === 'rad' && !SD.isRad(ws[0].st.S) && !ws[0].st.warn, 'Nur noch ein Modus: kein Rad, die Einstellung „Glücksrad“ bleibt aber stehen');
     tx(ws[0], { t: 'set', k: 'dm', v: ['Laenderraten', 'Luftlinie'] }); await until(() => ws[0].st.S.dm.length === 2);

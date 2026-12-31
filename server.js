@@ -24,8 +24,9 @@ const ROTMODES = [RMODE, LMODE];
 const FMODES = ['Flaggenraten', 'Flaggenzuordnen']; // Buzzer-Duelle ohne Liste
 const GMODE = 'Laenderraten'; // Länder raten: fünf Tipps, Buzzer, Globus oder Namenseingabe
 const UMODE = 'Laenderumrisse'; // Länderumrisse: der Umriss wird gezeichnet, Buzzer, Namenseingabe
+const ZMODE = 'Schaetzen'; // Schätzen: alle tippen verdeckt eine Zahl, wer am nächsten dran ist, punktet
 const COUNTS = [10, 15, 20, 30, 50, 0]; // 0 = alle
-const ALLMODES = [AMODE, RMODE, LMODE, ...FMODES, GMODE, UMODE];
+const ALLMODES = [AMODE, RMODE, LMODE, ...FMODES, GMODE, UMODE, ZMODE];
 const LISTMODES = [AMODE]; // Modi, die je Spiel eine Liste brauchen (Abstimmung, Zufall, feste Liste)
 const ARTS = ['duell', 'einzel']; // Duell (mehrere Spiele, steigende Punktwerte) oder Einzelspiel (ein Modus)
 const EZIEL = 3; // Einzelspiel Reihenfolge/Luftlinie: wer zuerst 3 Runden gewinnt
@@ -56,6 +57,7 @@ const OUTL = require('./lib/outlines.js').load();
 const CG = require('./lib/countryguess.js').create({ C: COUNTRIES, TIPDB, OUTL, TOP60: require('./lib/countries.js').TOP60, bcast: r => bcast(r), push: (r, m) => r.pl.forEach(p => send(p.ws, m)),
   onFinish: (r, F) => gameOver(r, F.res.win, F.kind === 'umriss' ? 'Länderumrisse' : 'Länder raten') });
 const FG = FLAGS.create({ DATA, match, bcast: r => bcast(r), onFinish: (r, F) => gameOver(r, F.res.win, F.kind === 'raten' ? 'Flaggen raten' : 'Flaggen zuordnen') });
+const SZ = require('./lib/schaetzen.js').create({ bcast: r => bcast(r), onFinish: (r, F) => gameOver(r, F.res.win, 'Schätzen') });
 // ---------- Zug-Runden: Reihenfolge und Luftlinie ----------
 const GEO = require('./lib/geo.js').load();
 const LLM = require('./lib/luftlinie.js'), LLT = LLM.create({ GEO });
@@ -155,6 +157,7 @@ function bcast(r) {
     if (g) v.g = g;
     if (r.F && (ph === 'flag' || res)) v.f = FG.view(r, p.id);
     if (r.C && (ph === 'guess' || res)) v.c = CG.view(r, p.id);
+    if (r.Z && (ph === 'schaetz' || res)) v.z = SZ.view(r, p.id);
     if (r.E && (ph === 'reihe' || ph === 'ende')) v.e = EN.view(r, p.id);
     if (ph === 'lobby' && r.S.dm.includes('Flaggenzuordnen')) v.fpool = FG.poolFor(r.S).length;
     if (vv) v.V = Object.assign({}, vv, { mine: r.V.votes[p.id] ?? null });
@@ -168,12 +171,13 @@ function modeWarn(S, m) {
   if (FMODES.includes(m)) return FG.validate(X);
   if (m === GMODE) return CG.KEYS().length >= 20 ? null : 'Die Tippdatenbank für „Länder raten“ fehlt (data/country-tips.json).';
   if (m === UMODE) return CG.KEYS('umriss').length >= 20 ? null : 'Die Umrissdaten für „Länderumrisse“ fehlen (data/outlines.json).';
+  if (m === ZMODE) return SZ.size() >= 50 ? null : 'Die Fragen für „Schätzen“ fehlen (data/schaetzen.json).';
   if (m === LMODE) return GEO.cities.length >= 20 ? null : 'Die Städtedaten für „Luftlinie“ fehlen (data/cities.json).';
   const fixedL = !isRad(S) && DATA.byId[S.cat];
   if (fixedL) return whyNot(fixedL, X);
   return eligible(X, m).length ? null : m === RMODE ? 'Keine Rangliste passt zu diesen Einstellungen.' : 'Keine Liste passt zu diesen Einstellungen.';
 }
-const MNAME = { Aufzaehlen: 'Weißt du sie alle?', Reihenfolge: 'Reihenfolge', Luftlinie: 'Luftlinie', Flaggenraten: 'Flaggen raten', Flaggenzuordnen: 'Flaggen zuordnen', Laenderraten: 'Länder raten', Laenderumrisse: 'Länderumrisse' };
+const MNAME = { Aufzaehlen: 'Weißt du sie alle?', Reihenfolge: 'Reihenfolge', Luftlinie: 'Luftlinie', Flaggenraten: 'Flaggen raten', Flaggenzuordnen: 'Flaggen zuordnen', Laenderraten: 'Länder raten', Laenderumrisse: 'Länderumrisse', Schaetzen: 'Schätzen' };
 // Hinweise je Modus für das Auswahlmenü (nur nicht spielbare)
 function modeWarns(S) { const o = {}; ALLMODES.forEach(m => { const w = modeWarn(S, m); if (w) o[m] = w; }); return o; }
 // Startbar? Alle gewählten Modi müssen spielbar sein (sie kommen alle aufs Glücksrad)
@@ -183,9 +187,9 @@ function lobbyWarn(S) {
   for (const m of dm) { const w = modeWarn(S, m); if (w) return dm.length > 1 ? '„' + MNAME[m] + '“: ' + w : w; }
   return null;
 }
-function stop(r) { clearTimeout(r.mt); clearTimeout(r.tm); clearTimeout(r.at); clearTimeout(r.vt); if (r.F) FG.stop(r); if (r.C) CG.stop(r); if (r.E) EN.stop(r); }
+function stop(r) { clearTimeout(r.mt); clearTimeout(r.tm); clearTimeout(r.at); clearTimeout(r.vt); if (r.F) FG.stop(r); if (r.C) CG.stop(r); if (r.E) EN.stop(r); if (r.Z) SZ.stop(r); }
 // Zustand der Spielmodi leeren (vor jeder neuen Runde, damit nie ein alter Modus angezeigt wird)
-function clearModes(r) { r.G = null; r.T = null; r.V = null; r.F = null; r.C = null; r.E = null; r.R = null; r.N = null; }
+function clearModes(r) { r.G = null; r.T = null; r.V = null; r.F = null; r.C = null; r.E = null; r.Z = null; r.R = null; r.N = null; }
 function gc(r) {
   if (!r.pl.every(p => !p.on)) return;
   clearTimeout(r.gc);
@@ -258,7 +262,7 @@ function pool(r, need) {
 function randomList(r) { const p = pool(r, 1); return p.length ? pick(p).id : null; }
 // Vier Vorschläge, gleichverteilt zufällig aus dem Pool
 function voteOptions(r) { return shuf(pool(r, VOTE_N)).slice(0, VOTE_N).map(l => l.id); }
-const newM = old => ({ used: [], lastList: null, llRecent: old ? old.llRecent || [] : [], rfLists: [], rfUsed: {} });
+const newM = old => ({ used: [], lastList: null, llRecent: old ? old.llRecent || [] : [], rfLists: [], rfUsed: {}, szUsed: old ? old.szUsed || [] : [], szLast: old ? old.szLast || [] : [] });
 
 // ---------- Ablauf ----------
 // Duell: Spiel 1, 2, 3 … mit den gewählten Modi per Glücksrad (Standard) oder nacheinander (danach wieder von vorn). Spiel n bringt
@@ -342,6 +346,7 @@ function startMode(r, mode, listId) {
   r.lastMode = mode;
   if (mode === GMODE) return CG.newGame(r);
   if (mode === UMODE) return CG.newGame(r, 'umriss');
+  if (mode === ZMODE) return SZ.newGame(r);
   if (FMODES.includes(mode)) return FG.newGame(r);
   return newGame(r, listId, mode);
 }
@@ -601,7 +606,7 @@ function leave(r, p) {
   }
   if (r.hp === p) { const n = r.pl.find(x => x.on); if (n) r.hp = n; }
   if (r.phase === 'vote') checkVote(r);
-  if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
+  if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || SZ.recheck(r) || metaRecheck(r)) return gc(r);
   gc(r); bcast(r);
 }
 wss.on('connection', ws => {
@@ -654,6 +659,7 @@ wss.on('connection', ws => {
     if (EN.handle(r, me, m)) return;
     if (FG.handle(r, me, m)) return;
     if (CG.handle(r, me, m)) return;
+    if (SZ.handle(r, me, m)) return;
     if (m.t === 'vote') return vote(r, me, String(m.id || ''));
     if (m.t === 'veto') return veto(r, me, !!m.v);
     if (m.t === 'rready') return rulesReady(r, me);
@@ -683,11 +689,11 @@ wss.on('connection', ws => {
     me.ws = null; me.on = false;
     if (r.hp === me) { const n = r.pl.find(x => x.on); if (n) r.hp = n; }
     if (r.phase === 'vote') checkVote(r);
-    if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || metaRecheck(r)) return gc(r);
+    if (FG.recheck(r) || CG.recheck(r) || EN.recheck(r) || SZ.recheck(r) || metaRecheck(r)) return gc(r);
     gc(r); bcast(r);
   });
 });
 
 if (require.main === module) srv.listen(PORT, () => console.log(`20er-Duell läuft auf http://localhost:${PORT} (${DATA.lists.length} Listen)`));
-module.exports = { srv, rooms, DATA, playable, voteOptions, eligible, fits, whyNot, FG, CG, EN, RF, LLT, LLM, GEO, WERT, COUNTRIES, TIPDB, OUTL, DUEL, ALLMODES, ROTMODES, SD,
+module.exports = { srv, rooms, DATA, playable, voteOptions, eligible, fits, whyNot, FG, CG, EN, SZ, RF, LLT, LLM, GEO, WERT, COUNTRIES, TIPDB, OUTL, DUEL, ALLMODES, ROTMODES, SD,
   _test: { finish, startMatch, gameOver, matchEnd, einGame, newS, lobbyWarn, modeWarn, setS } };

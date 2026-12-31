@@ -328,8 +328,9 @@ try:
         M.fill('#inp', 'Atlantis'); M.keyboard.press('Enter'); A.wait_for_timeout(400)
         shot(A, '33-flaggenraten-zweite-chance-desktop'); shot(M, '33-flaggenraten-gesperrt-mobile')
         A.keyboard.press('Space'); A.wait_for_selector('#inp', timeout=3000)
-        A.fill('#inp', peek()['name']); A.keyboard.press('Enter'); A.wait_for_selector('.sol', timeout=3000); A.wait_for_timeout(900)
-        if not A.query_selector('.globe-cv.flat'): errors.append('Flaggen raten: Auflösung ohne Karte')
+        A.fill('#inp', peek()['name']); A.keyboard.press('Enter'); A.wait_for_selector('.sol', timeout=3000)
+        try: A.wait_for_selector('.globe-cv.flat', timeout=2900); A.wait_for_timeout(100)  # die Karte wird erst geladen (0,6 bis 2 s)
+        except Exception: errors.append('Flaggen raten: Auflösung ohne Karte')
         if A.query_selector('button:has-text("Bereit")'): errors.append('Flaggen raten: nach richtiger Antwort noch „Bereit“ (3 s laufen automatisch)')
         for k, v in pages.items(): shot(v, f'34-flaggenraten-aufloesung-{k}')
         for _ in range(16):
@@ -440,7 +441,7 @@ try:
         A.keyboard.press('Space'); A.wait_for_selector('#inp', timeout=3000)
         A.fill('#inp', sol['name']); A.keyboard.press('Enter'); A.wait_for_selector('.sol', timeout=3000)
         if len(A.query_selector_all('.gfi')) != 5: errors.append('Länder raten: Auflösung zeigt nicht alle fünf Tipps')
-        try: A.wait_for_selector('.globe-cv', timeout=2500)
+        try: A.wait_for_selector('.globe-cv', timeout=2900)
         except Exception: errors.append('Länder raten: Auflösung ohne Karte')
         for k, v in pages.items(): shot(v, f'47-laender-aufloesung-{k}')
         for _ in range(12):

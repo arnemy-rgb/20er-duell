@@ -3,7 +3,7 @@
 // davon ausgewählt ist (und ggf. weitere Bedingungen erfüllt sind, z. B. Kartenansicht nur mit Kartendarstellung).
 // Zeiten in Sekunden; 0 = kein Zeitlimit (nur wo angeboten).
 (function (root, f) { const D = f(); if (typeof module === 'object' && module.exports) module.exports = D; else root.D20S = D; })(this, function () {
-  const MODES = ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse'];
+  const MODES = ['Aufzaehlen', 'Reihenfolge', 'Luftlinie', 'Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse', 'Schaetzen'];
   const CATMODES = ['Aufzaehlen', 'Reihenfolge']; // Modi, die eine Liste aus der Datenbank spielen
   const MAPMODES = ['Flaggenraten', 'Flaggenzuordnen', 'Laenderraten', 'Laenderumrisse']; // zeigen immer eine Karte (spätestens in der Auflösung)
   const CONTS = ['AF', 'EU', 'AS', 'NA', 'SA', 'OC'];
@@ -28,6 +28,7 @@
     { k: 'fzt', sec: 'timer', m: ['Flaggenzuordnen'], l: 'Zeit je Runde', o: [60, 90, 120, 180, 0], d: 120, t: 'time' },
     { k: 'lrt', sec: 'timer', m: ['Laenderraten'], l: 'Zeit je Hinweis', o: [5, 10, 15, 20], d: 10, t: 'time', n: 'Fünf Hinweise je Land, sie wechseln automatisch.' },
     { k: 'uzt', sec: 'timer', m: ['Laenderumrisse'], l: 'Zeichendauer des Umrisses', o: [20, 30, 45, 60], d: 30, t: 'time', n: 'Danach bleiben 10 s als letzte Chance.' },
+    { k: 'szt', sec: 'timer', m: ['Schaetzen'], l: 'Zeit je Frage', o: [30, 45, 60, 90, 0], d: 60, t: 'time', n: 'Haben alle eingeloggt, geht es sofort weiter.' },
 
     { k: 'fbz', sec: 'buzz', m: ['Flaggenraten'], l: 'Antwortzeit nach dem Buzzer', o: [5, 10, 15, 20], d: 10, t: 'time' },
     { k: 'fnb', sec: 'buzz', m: ['Flaggenraten'], l: 'Nachbuzzern nach falscher Antwort', o: [0, 2, 3, 5, 8], d: 3, t: 'time', n: 'So lange dürfen die anderen noch buzzern. „Aus“ = die Flagge wird sofort aufgelöst.' },
@@ -57,7 +58,8 @@
     { k: 'fzc', sec: 'more', m: ['Flaggenzuordnen'], l: 'Kontinente', type: 'multi', o: CONTS, d: CONTS.slice() },
     { k: 'fzd', sec: 'more', m: ['Flaggenzuordnen'], l: 'Schwierigkeit', o: [[0, 'Leicht'], [1, 'Mittel'], [2, 'Schwer']], d: 1, n: 'Inselstaaten nur bei „Schwer“.' },
     { k: 'fzp', sec: 'more', m: ['Flaggenzuordnen'], l: 'Flaggen pro Runde', o: [3, 5, 8, 10], d: 3 },
-    { k: 'fzr', sec: 'more', m: ['Flaggenzuordnen'], l: 'Runden', o: [3, 5, 10, 15, 20], d: 10 }
+    { k: 'fzr', sec: 'more', m: ['Flaggenzuordnen'], l: 'Runden', o: [3, 5, 10, 15, 20], d: 10 },
+    { k: 'szz', sec: 'more', m: ['Schaetzen'], l: 'Spielsieg bei', o: [[3, '3 Punkten'], [5, '5 Punkten'], [7, '7 Punkten'], [10, '10 Punkten']], d: 5 }
   ];
   const BY = Object.fromEntries(DEF.map(d => [d.k, d]));
   const val = x => Array.isArray(x) ? x[0] : x;
@@ -81,6 +83,17 @@
     return DEF.filter(d => d.type !== 'catmode' && d.type !== 'list' && rel(d, S) && S[d.k] !== undefined && !same(S[d.k], d.d))
       .map(d => ({ k: d.k, sec: d.sec, l: d.l, m: d.m.length === 1 ? d.m[0] : null, v: label(d, S[d.k]) }));
   }
+  // Eingetippte Zahl lesen (deutsche Schreibweise, auch für den Server die einzige Quelle): Komma = Dezimalkomma, Punkte in
+  // Dreiergruppen = Tausenderpunkte, ein einzelner anderer Punkt = Dezimalpunkt. Alles andere: null (kein gültiger Tipp).
+  function zahl(x) {
+    let s = String(x == null ? '' : x).replace(/[\s\u00a0\u202f'’]/g, '');
+    if (!s || s.length > 24) return null;
+    if (/^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^[1-9]\d{0,2}(,\d{3}){2,}$/.test(s)) s = s.replace(/,/g, '');
+    else if (/^\d*,\d*$/.test(s)) s = s.replace(',', '.');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const n = Number(s); return Number.isFinite(n) && n < 1e18 ? n : null;
+  }
   const relevant = S => DEF.filter(d => rel(d, S));
-  return { MODES, CATMODES, MAPMODES, CONTS, SECTIONS, DEF, BY, defaults, ok, rel, relevant, changed, label, fmt, val, nCat, isRad };
+  return { MODES, CATMODES, MAPMODES, CONTS, SECTIONS, DEF, BY, defaults, ok, rel, relevant, changed, label, fmt, val, nCat, isRad, zahl };
 });

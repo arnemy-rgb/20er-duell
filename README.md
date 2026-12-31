@@ -9,11 +9,12 @@ Im Hauptmenü wählt man **Duell** oder **Einzelspiel**, danach die Spielmodi:
   (einzelne Modi abwählbar, statt des Rads auch „Nacheinander“). Spiel 1 zählt 1 Punkt, Spiel 2 zählt 2 Punkte, Spiel n zählt n Punkte. Das Duell endet, sobald einer uneinholbar vorn liegt.
 - **Einzelspiel** – ein Modus, ein Spiel nach dessen Regeln. Reihenfolge und Luftlinie: Runden, bis einer 3 gewonnen hat.
 
-Sieben Spielmodi in drei Arten („Zuordnen“ ist seit v8.3.3 entfernt):
+Acht Spielmodi in vier Arten („Zuordnen“ ist seit v8.3.3 entfernt):
 - **Listen** – „Weißt du sie alle?“ (alle Einträge einer Liste mit fester Anzahl selbst finden), „Reihenfolge“
   (abwechselnd die Einträge einer Top-20-Liste einsortieren, nur anklicken).
 - **Luftlinie** – abwechselnd zwölf Städtepaare nach ihrer Luftlinienentfernung einsortieren, nur anklicken.
 - **Buzzer-Duelle** (Flaggen raten, Flaggen zuordnen, Länder raten, Länderumrisse): Buzzer-Runden mit Staaten der Welt.
+- **Schätzen** (seit v8.3.4) – alle tippen verdeckt eine Zahl, wer am nächsten dran ist, bekommt den Punkt.
 
 Jede Spielansicht hat unten ein **Spielpult**: auf dem Pult die Bedienung (wer dran ist, Eingabe, Buzzer,
 Überspringen), vorne die Namensschilder aller Spieler mit Punkteanzeige. Punkte fallen nie unter 0.
@@ -41,20 +42,20 @@ Eine Datei vergibt alle Punkte des Duells; die Spielmodi melden nur den Sieger e
   `lib/wertung.js`). Andere Modi im Einzelspiel: ein Spiel, danach „Nochmal spielen“ oder „Zur Lobby“.
 
 ## Spiel erstellen: Modusauswahl und erweiterte Einstellungen
-- **Hauptmenü:** „Duell“ oder „Einzelspiel“ (dazu „Einem Spiel beitreten“). Danach das Auswahlmenü: Name, die sieben
+- **Hauptmenü:** „Duell“ oder „Einzelspiel“ (dazu „Einem Spiel beitreten“). Danach das Auswahlmenü: Name, die acht
   Modi als Karten. Im Duell sind beim Öffnen immer alle gewählt, einzelne lassen sich abwählen. Mit „Nacheinander“ zeigen
   die Karten die Spielreihenfolge (1, 2, 3 …). Im Einzelspiel genau ein Modus.
 - **Erweiterte Einstellungen** sind zu, bis man auf die Schaltfläche klickt; sie zeigt nur, wie viele Werte geändert
   sind. Geöffnet erscheinen nur die Einstellungen der gewählten Modi, in vier Bereichen:
   - **Timer:** Zeit pro Zug (Weißt du sie alle?), je Zug (Reihenfolge, Luftlinie), je Runde (Flaggen
-    zuordnen), je Flagge (Flaggen raten) – jeweils auch „Aus“ = ohne Zeitlimit; Zeit je Hinweis (Länder raten) und
+    zuordnen), je Flagge (Flaggen raten), je Frage (Schätzen) – jeweils auch „Aus“ = ohne Zeitlimit; Zeit je Hinweis (Länder raten) und
     Zeichendauer (Länderumrisse).
   - **Buzzer:** Antwortzeit nach dem Buzzer, Zeit zum Nachbuzzern bzw. Vorrang der anderen nach einer falschen
     Antwort, Sperre nach einer falschen Antwort (je Buzzer-Modus).
   - **Darstellung & Eingabe:** Texteingabe oder Karte (Weißt du sie alle?, Länder raten), Kartenansicht (je Modus,
     Globus, Weltkarte) – nur wenn eine Karte vorkommt.
   - **Weitere Einstellungen:** Spiele im Duell, Auswahl des nächsten Modus (Glücksrad/Nacheinander, ab zwei Modi),
-    Liste bzw. Listenauswahl und Schwierigkeit, Leben, Listenlänge (Top 10/15/20), Siegpunkte Flaggen raten,
+    Liste bzw. Listenauswahl und Schwierigkeit, Leben, Listenlänge (Top 10/15/20), Siegpunkte Flaggen raten und Schätzen,
     Kontinente/Schwierigkeit/Flaggen/Runden für Flaggen zuordnen.
 - Der Entwurf (geänderte Werte, Modus im Einzelspiel) bleibt auf dem Gerät gespeichert; beim erneuten Öffnen ist er
   wieder da (im Duell sind die Modi dann wieder alle gewählt), „Auf Standard zurücksetzen“ setzt die Werte zurück. Der Server prüft schon vor dem Erstellen
@@ -62,6 +63,22 @@ Eine Datei vergibt alle Punkte des Duells; die Spielmodi melden nur den Sieger e
   `S`). Gültige Werte und Standards stehen in einer Datei für Server und Browser: `public/settings.js`.
 - **Lobby:** dieselbe Auswahl; der Gastgeber ändert, alle anderen sehen dieselben Werte schreibgeschützt und eine
   Zusammenfassung der geänderten Einstellungen. Wechsel Duell ↔ Einzelspiel behält die Duell-Auswahl.
+
+## Schätzen (`lib/schaetzen.js`, Fragen in `data/schaetzen.json`)
+- **Ablauf:** Alle bekommen dieselbe Frage und tippen gleichzeitig eine Zahl. 60 Sekunden je Frage (einstellbar, auch ohne
+  Zeitlimit). Eingeloggt ist eingeloggt; haben alle verbundenen Spieler eingeloggt, kommt sofort die Auflösung.
+- **Zeit abgelaufen:** Es zählt die Zahl, die gerade im Feld steht. Ohne gültige Zahl kein Tipp.
+- **Wertung:** kleinster Abstand zur Lösung = 1 Punkt, bei gleichem Abstand bekommt jeder von ihnen 1 Punkt. Wer zuerst 5
+  hat (3/5/7/10), gewinnt. Erreichen mehrere das Ziel mit derselben Frage und liegen gleichauf, geht es weiter.
+- **Auflösung:** Lösung, Erklärung, alle Tipps mit Abstand, Quelle; weiter nach 12 Sekunden oder wenn alle „Nächste Frage“
+  drücken. Vorher stehen weder Lösung noch fremde Tipps im Datenstrom.
+- **Zahlen:** Komma = Nachkommastellen, Punkte in Dreiergruppen = Tausenderpunkte (`zahl()` in `public/settings.js`, für
+  Browser und Server gleich). Unter dem Feld steht, wie die Eingabe gelesen wird.
+- **Fragenauswahl:** zufällig, im selben Raum erst dann doppelt, wenn alle dran waren; nie zweimal hintereinander derselbe
+  Bereich.
+- **Fragen pflegen:** `tools/schaetz-fragen.js` bearbeiten, dann `npm run build-schaetzen`. Jede Frage hat Wert, Einheit,
+  Erklärung, Quelle, Stand und Prüfstatus (`p`): `r` berechnet, `d` aus Datensatz, `w` im Web nachgeschlagen, `n` mit
+  Nachschlagewerk abgeglichen, `s` gängiger Richtwert, nicht einzeln abgeglichen (im Spiel als „Gängiger Richtwert“).
 
 ## Ablauf eines Duells
 - **Glücksrad (Standard):** Vor jedem Spiel lost der Server gleichverteilt einen der gewählten Modi; das Rad läuft bei

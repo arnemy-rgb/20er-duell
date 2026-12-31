@@ -40,8 +40,8 @@ try:
         shot(M, '68-auswahl-einzelspiel-mobile')
         A.goto(f'http://localhost:{PORT}/'); A.click('button.art:has-text("Duell")'); A.wait_for_selector('.mcards'); A.fill('#nm', 'Arne')
         # nur die beiden Länder-Modi (schnell durchspielbar), erweiterte Einstellungen: Glücksrad, 3 Spiele
-        if len(A.query_selector_all('.mcd.on')) != 7: errors.append('Auswahlmenü: nicht alle sieben Modi vorgewählt')
-        for m in ['Weißt du sie alle?', 'Reihenfolge', 'Luftlinie', 'Flaggen raten', 'Flaggen zuordnen']: A.click(f'.mcd:has(b:text-is("{m}"))'); A.wait_for_timeout(150)
+        if len(A.query_selector_all('.mcd.on')) != 8: errors.append('Auswahlmenü: nicht alle acht Modi vorgewählt')
+        for m in ['Weißt du sie alle?', 'Reihenfolge', 'Luftlinie', 'Flaggen raten', 'Flaggen zuordnen', 'Schätzen']: A.click(f'.mcd:has(b:text-is("{m}"))'); A.wait_for_timeout(150)
         if A.query_selector('.advp'): errors.append('Auswahlmenü: erweiterte Einstellungen ungefragt offen')
         shot(A, '69-auswahl-duell-desktop')
         A.click('.advbtn'); A.wait_for_selector('.advp')

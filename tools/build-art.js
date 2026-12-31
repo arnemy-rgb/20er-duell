@@ -1,6 +1,6 @@
 // Erzeugt die Bilder der Modus-Kacheln unter public/art/ (eigens generiert, keine fremden Bildrechte):
 //  mode-*.jpg – Motive der Modus-Kacheln (Flaggenraum, Karte mit Flaggen-Pins, Globus mit Tippkarten, Zeichentisch mit
-//               Umriss, Quizwand, Ranglisten-Türme, Großkreisbögen für Luftlinie, Rangtafel für Zuordnen). Gerendert mit Chromium (Playwright) aus HTML/Canvas, Flaggen aus
+//               Umriss, Quizwand, Ranglisten-Türme, Großkreisbögen für Luftlinie, Kugelglas für Schätzen, Rangtafel für Zuordnen). Gerendert mit Chromium (Playwright) aus HTML/Canvas, Flaggen aus
 //               public/vendor/flags (flag-icons, MIT), Karte aus public/vendor/world.json, Umrisse aus data/outlines.json.
 // Seit v8.0 gibt es keine Hintergrundfotos mehr (der Hintergrund ist reines CSS); das Weltall-Bild entsteht nur noch
 // als Zwischenschritt für die Kachel „Länder raten“ und landet im temporären Ordner.
@@ -137,6 +137,26 @@ arc(P[6],P[8],'rgba(112,150,240,.85)',3,[10,9]);arc(P[7],P[9],'rgba(112,150,240,
 for(const q of P){const [px,py]=pr(q);const g=x.createRadialGradient(px,py,0,px,py,26);g.addColorStop(0,'rgba(255,240,200,.95)');g.addColorStop(.25,'rgba(243,178,60,.55)');g.addColorStop(1,'rgba(243,178,60,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,26,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(px,py,4.5,0,7);x.fill()}
 document.title='ok'})();
 </script>`, wait: 'ok' },
+
+  // ---------------- Schätzen: Glas voller Kugeln (wie viele sind drin?) ----------------
+  'mode-schaetzen': { w: 1600, h: 900, html: BASE + `<style>body{background:radial-gradient(ellipse at 50% 38%,#2b2413,#07080d 72%)}canvas{position:absolute;left:0;top:0}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 42%,rgba(0,0,0,.72))}</style><canvas id=c width=1600 height=900></canvas><div id=vig></div><script>${RNG}
+const c=document.getElementById('c'),x=c.getContext('2d'),X=800,L=530,RR=1070,TOP=215,BOT=790;
+let g=x.createLinearGradient(0,770,0,900);g.addColorStop(0,'#1b1710');g.addColorStop(1,'#0a0a0d');x.fillStyle=g;x.fillRect(0,770,1600,130);
+g=x.createRadialGradient(X,800,20,X,800,520);g.addColorStop(0,'rgba(243,178,60,.34)');g.addColorStop(1,'rgba(243,178,60,0)');x.save();x.translate(0,560);x.scale(1,.3);x.fillStyle=g;x.fillRect(200,0,1200,1200);x.restore();
+const jar=()=>{x.beginPath();x.moveTo(L+70,TOP);x.lineTo(RR-70,TOP);x.bezierCurveTo(RR-66,TOP+60,RR,TOP+60,RR,TOP+130);x.lineTo(RR,BOT-50);x.quadraticCurveTo(RR,BOT,RR-50,BOT);x.lineTo(L+50,BOT);x.quadraticCurveTo(L,BOT,L,BOT-50);x.lineTo(L,TOP+130);x.bezierCurveTo(L,TOP+60,L+66,TOP+60,L+70,TOP);x.closePath()};
+const COL=['#F3B23C','#F3B23C','#FFD58A','#5E86F0','#3DCB8A','#EE5D57','#ECEEF1','#9B7BFF'];
+x.save();jar();x.clip();x.fillStyle='rgba(20,26,40,.9)';x.fillRect(0,0,1600,900);
+const r=31;let rows=[];for(let j=0,y=BOT-r-6;y>TOP+120;j++,y-=r*1.72){for(let i=0,px=L+r+4+(j%2?r:0);px<RR-r+8;i++,px+=r*2.02)rows.push([px+(R()-.5)*7,y+(R()-.5)*7,r*(.94+R()*.1)])}
+rows.sort((a,b)=>a[1]-b[1]);const topY=TOP+120;
+for(const [px,py,rr] of rows){if(py<topY+45&&R()<.35)continue;const col=COL[Math.floor(R()*COL.length)];x.beginPath();x.arc(px,py,rr,0,7);x.fillStyle=col;x.fill();
+ g=x.createRadialGradient(px-rr*.4,py-rr*.45,rr*.05,px,py,rr*1.05);g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.22,'rgba(255,255,255,.18)');g.addColorStop(.6,'rgba(0,0,0,.05)');g.addColorStop(1,'rgba(0,0,0,.62)');x.fillStyle=g;x.fill()}
+g=x.createLinearGradient(L,0,RR,0);g.addColorStop(0,'rgba(0,0,10,.6)');g.addColorStop(.18,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.62)');x.fillStyle=g;x.fillRect(L,TOP,RR-L,BOT-TOP);x.restore();
+jar();x.strokeStyle='rgba(190,215,255,.5)';x.lineWidth=5;x.shadowColor='rgba(140,180,255,.6)';x.shadowBlur=18;x.stroke();x.shadowBlur=0;
+x.beginPath();x.moveTo(L+34,TOP+150);x.lineTo(L+34,BOT-90);x.strokeStyle='rgba(255,255,255,.34)';x.lineWidth=14;x.lineCap='round';x.stroke();
+x.fillStyle='rgba(200,220,255,.18)';x.strokeStyle='rgba(200,220,255,.6)';x.lineWidth=4;x.beginPath();x.roundRect(L+48,TOP-46,RR-L-96,46,14);x.fill();x.stroke();
+x.textAlign='center';x.textBaseline='middle';[['250',300,330,-9,.5],['1.500',255,560,6,.34],['420',1330,300,8,.5],['98',1300,560,-7,.36]].forEach(([s,a,b,rot,o])=>{x.save();x.translate(a,b);x.rotate(rot*Math.PI/180);x.font='800 104px system-ui';x.fillStyle='rgba(255,213,138,'+o+')';x.fillText(s,0,0);x.restore()});
+</script>` },
 
   // ---------------- Zuordnen: Rangtafel mit Auswahlkarten ----------------
   'mode-zuordnen': { w: 1600, h: 900, html: BASE + `<style>#v{position:absolute;inset:0;perspective:1200px;perspective-origin:50% 35%;background:radial-gradient(ellipse at 45% 30%,#1b2a52,#05060f 72%)}
